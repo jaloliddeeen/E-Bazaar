@@ -7,6 +7,21 @@
 
 import SwiftUI
 
+enum SortOrder: String, CaseIterable, Identifiable {
+    case relevance, priceLowToHigh, priceHighToLow, topRated
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .relevance: "Relevance"
+        case .priceLowToHigh: "Price low to high"
+        case .priceHighToLow: "Price high to low"
+        case .topRated: "Top rated"
+        }
+    }
+}
+
 struct SearchExperienceView: View {
     
     let products: [Product]
@@ -179,21 +194,6 @@ struct SearchExperienceView: View {
         
         recentSearches.removeAll { $0.caseInsensitiveCompare(trimmedTerm) == .orderedSame }
         recentSearches.insert(trimmedTerm, at: 0)
-    }
-}
-
-private enum SortOrder: String, CaseIterable, Identifiable {
-    case relevance, priceLowToHigh, priceHighToLow, topRated
-    
-    var id: Self { self }
-    
-    var title: String {
-        switch self {
-        case .relevance: "Relevance"
-        case .priceLowToHigh: "Price low to high"
-        case .priceHighToLow: "Price high to low"
-        case .topRated: "Top rated"
-        }
     }
 }
 
