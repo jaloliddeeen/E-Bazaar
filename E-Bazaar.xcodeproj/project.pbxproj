@@ -133,6 +133,7 @@
 				48A57F8F304F5CF9002B1137 /* CartRowView.swift */,
 				488A981130DD1B4C002CA648 /* PillButton.swift */,
 				4869025E3049B11900805CE6 /* HomeTabBar.swift */,
+				48A57F9D30514DE7002B1137 /* FormSelectionRow.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -140,8 +141,10 @@
 		488A980B30DCE9B8002CA648 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				48A57FDC3055381A002B1137 /* AppRouter.swift */,
 				488A980F30DD17E9002CA648 /* HomeModels.swift */,
 				48690260304A306A00805CE6 /* CartStore.swift */,
+				48A57F993050CBB0002B1137 /* LocationSampleData.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -171,11 +174,8 @@
 			children = (
 				48A57F9F30515120002B1137 /* AddAddressSheet.swift */,
 				48A57FD8305296DE002B1137 /* AddCardView.swift */,
-				48A57FDC3055381A002B1137 /* AppRouter.swift */,
 				48A57F97304F70BE002B1137 /* CheckoutView.swift */,
 				48A57FDA3053663C002B1137 /* CheckoutStatusOverlay.swift */,
-				48A57F9D30514DE7002B1137 /* FormSelectionRow.swift */,
-				48A57F993050CBB0002B1137 /* LocationSampleData.swift */,
 				48A57F9B3050CD0E002B1137 /* StringPickerSheet.swift */,
 				48A57FE03056D304002B1137 /* WishlistView.swift */,
 			);

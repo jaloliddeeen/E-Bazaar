@@ -100,7 +100,7 @@ struct ProfileView: View {
                     }
                 }
             }
-            .listStyle(.insetGrouped)
+            .listSectionSpacing(.compact)
             .navigationTitle("Profile")
         }
     }
