@@ -8,7 +8,7 @@
 import SwiftUI
 
 @MainActor
-final class SearchExperienceViewModel: ObservableObject {
+final class SearchExperienceVModel: ObservableObject {
 
     @Published var query = ""
     @Published var recentSearches = ["T-Shirt", "iPhone", "Toys"]

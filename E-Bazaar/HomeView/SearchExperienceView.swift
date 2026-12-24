@@ -23,24 +23,15 @@ enum SortOrder: String, CaseIterable, Identifiable {
 }
 
 struct SearchExperienceView: View {
-    
-    let products: [Product]
-    
-    @State private var query = ""
-    @State private var recentSearches = ["T-Shirt", "iPhone", "Toys"]
-    @State private var isShowingSearchOptions = false
-    @State private var sortOrder: SortOrder = .relevance
-    
-    private let trendingSearches = ["Women’s fashion", "Winter clothes", "Cardigans"]
-    private let suggestedSearches = [
-        "iPhone 15", "iPhone 15 Pro", "iPhone 15 Pro Max",
-        "iPhone 15 Pro Max case", "iPhone 15 case"
-    ]
+    @StateObject private var viewModel: SearchExperienceVModel
 
+    init(products: [Product]) {
+        _viewModel = StateObject(wrappedValue: SearchExperienceVModel(products: products))
+    }
     
     var body: some View {
         Group {
-            if query.isEmpty {
+            if viewModel.query.isEmpty {
                 discoveryContent
             } else {
                 resultsContent
@@ -49,25 +40,25 @@ struct SearchExperienceView: View {
         .navigationTitle("Search")
         .navigationBarTitleDisplayMode(.inline)
         .searchable (
-            text: $query,
+            text: $viewModel.query,
             placement: .navigationBarDrawer(displayMode: .always),
             prompt: "Products, categories and brand"
         )
         .searchSuggestions { searchSuggestions }
-        .onSubmit(of: .search) { saveSearch(query) }
+        .onSubmit(of: .search) { viewModel.saveSearch(viewModel.query) }
         .toolbar {
-            if !query.isEmpty {
+            if !viewModel.query.isEmpty {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button { isShowingSearchOptions = true } label: {
+                    Button { viewModel.isShowingSearchOptions = true } label: {
                         Image(systemName: "line.3.horizontal.decrease.circle")
                     }
                     .accessibilityLabel("Sort results")
                 }
             }
         }
-        .confirmationDialog("Sort results", isPresented: $isShowingSearchOptions, titleVisibility: .visible) {
+        .confirmationDialog("Sort results", isPresented: $viewModel.isShowingSearchOptions, titleVisibility: .visible) {
             ForEach(SortOrder.allCases) { order in
-                Button(order.title) { sortOrder = order }
+                Button(order.title) { viewModel.sortOrder = order }
             }
         }
     }
@@ -76,18 +67,18 @@ struct SearchExperienceView: View {
     private var discoveryContent: some View {
         List {
             Section("Recent searches") {
-                ForEach(recentSearches, id: \.self) { term in
-                    Button { select(term) } label: {
+                ForEach(viewModel.recentSearches, id: \.self) { term in
+                    Button { viewModel.select(term) } label: {
                         Label(term, systemImage: "clock.arrow.circlepath")
                     }
                     .foregroundStyle(.primary)
                 }
-                .onDelete { offsets in recentSearches.remove(atOffsets: offsets) }
+                .onDelete { offsets in viewModel.recentSearches.remove(atOffsets: offsets) }
             }
             
             Section("Trending now") {
-                ForEach(trendingSearches, id: \.self) { term in
-                    Button { select(term) } label: {
+                ForEach(viewModel.trendingSearches, id: \.self) { term in
+                    Button { viewModel.select(term) } label: {
                         Label(term, systemImage: "magnifyingglass")
                     }
                     .foregroundStyle(.primary)
@@ -101,7 +92,7 @@ struct SearchExperienceView: View {
     
     private var resultsContent: some View {
         ScrollView {
-            if sortedProducts.isEmpty {
+            if viewModel.sortedProducts.isEmpty {
                 emptyResults
             } else {
                 LazyVGrid(
@@ -111,7 +102,7 @@ struct SearchExperienceView: View {
                     ],
                     spacing: 28
                 ) {
-                    ForEach(sortedProducts) { product in
+                    ForEach(viewModel.sortedProducts) { product in
                         ProductCardView(product: product)
                     }
                 }
@@ -120,7 +111,7 @@ struct SearchExperienceView: View {
             }
         }
         .background(Color(.systemBackground))
-        .accessibilityLabel("Search results for \(query)")
+        .accessibilityLabel("Search results for \(viewModel.query)")
     }
     
     
@@ -142,58 +133,11 @@ struct SearchExperienceView: View {
     }
     
     
-    @ViewBuilder
     private var searchSuggestions: some View {
-        if query.isEmpty {
-            ForEach(recentSearches.prefix(3), id: \.self) { term in
-               Label(term, systemImage: "magnifyingglass")
-                    .searchCompletion(term)
-            }
-        } else {
-            ForEach(matchingSuggestions, id: \.self) { term in
-                Label(term, systemImage: "magnifyingglass")
-                    .searchCompletion(term)
-            }
+        ForEach(viewModel.visibleSuggestions, id: \.self) { term in
+            Label(term, systemImage: "magnifyingglass")
+                .searchCompletion(term)
         }
-    }
-    
-    
-    private var matchingSuggestions: [String] {
-        suggestedSearches.filter { $0.localizedCaseInsensitiveContains(query) }
-    }
-    
-    
-    private var matchingProducts: [Product] {
-        products.filter { $0.name.localizedCaseInsensitiveContains(query) }
-    }
-    
-    
-    private var sortedProducts: [Product] {
-        switch sortOrder {
-        case .relevance:
-            return matchingProducts
-        case .priceLowToHigh:
-            return matchingProducts.sorted { $0.currentPrice < $1.currentPrice }
-        case .priceHighToLow:
-            return matchingProducts.sorted { $0.currentPrice > $1.currentPrice }
-        case .topRated:
-            return matchingProducts.sorted { $0.rating > $1.rating }
-        }
-    }
-    
-    
-    private func select(_ term: String) {
-        query = term
-        saveSearch(term)
-    }
-    
-    
-    private func saveSearch(_ term: String) {
-        let trimmedTerm = term.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedTerm.isEmpty else { return }
-        
-        recentSearches.removeAll { $0.caseInsensitiveCompare(trimmedTerm) == .orderedSame }
-        recentSearches.insert(trimmedTerm, at: 0)
     }
 }
 
