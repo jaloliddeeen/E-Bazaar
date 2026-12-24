@@ -146,8 +146,6 @@ struct ProductCardView: View {
     @EnvironmentObject private var cart: CartStore
     
     var body: some View {
-        let isInCart = cart.contains(product)
-        
         VStack(alignment: .leading, spacing: 8) {
             ZStack(alignment: .top) {
                 Color.cardBackground
