@@ -12,51 +12,10 @@ extension Color {
     static let cardBackground = Color(red: 242.0 / 255.0, green: 242.0 / 255.0, blue: 242.0 / 255.0)
 }
 
-struct ProductCategory: Identifiable {
-    let id = UUID()
-    let name: String
-    let emoji: String
-}
-
-struct Product: Identifiable {
-    let id = UUID()
-    let name: String
-    let imageName: String
-    let currentPrice: Double
-    let originalPrice: Double
-    let rating: Double
-    let purchaseCount: Int
-    let discount: String
-    let isTop: Bool
-}
-
 struct HomeView: View {
-    
     @Binding var selectedTab: Int
-    
     @EnvironmentObject var router: AppRouter
-    
-    let categories = [
-        ProductCategory(name: "Books", emoji: "📚"),
-        ProductCategory(name: "Home", emoji: "🏠"),
-        ProductCategory(name: "Kids' Toys", emoji: "🧸"),
-        ProductCategory(name: "Clothes", emoji: "👕"),
-        ProductCategory(name: "Gadgets", emoji: "📱"),
-        ProductCategory(name: "Shoes", emoji: "👟"),
-        ProductCategory(name: "Beauty", emoji: "💄"),
-        ProductCategory(name: "Sports", emoji: "⚽️")
-    ]
-    
-    @State private var products = [
-        Product(name: "ABS Home Theater Systems Remote Control...", imageName: "product1", currentPrice: 430.0, originalPrice: 489.0, rating: 4.8, purchaseCount: 25, discount: "-12%", isTop: true),
-        Product(name: "Men’s Water Resistant Windbreaker with Stand Collar", imageName: "product5", currentPrice: 48.99, originalPrice: 58.99, rating: 4.8, purchaseCount: 25, discount: "-12%", isTop: true),
-        Product(name: "Gaming Chair Ergonomic Office Seat...", imageName: "product3", currentPrice: 145.99, originalPrice: 189.99, rating: 4.8, purchaseCount: 25, discount: "-12%", isTop: true),
-        Product(name: "Cross-country adidas Men's hoodie SUPER...", imageName: "product4", currentPrice: 92.30, originalPrice: 139.99, rating: 4.8, purchaseCount: 25, discount: "-12%", isTop: true),
-        Product(name: "ABS Home Theater Systems Remote Control...", imageName: "product1", currentPrice: 430.0, originalPrice: 489.0, rating: 4.8, purchaseCount: 25, discount: "-12%", isTop: true),
-        Product(name: "Children smart watch Smart, smart watch for...", imageName: "product2", currentPrice: 19.99, originalPrice: 27.55, rating: 4.8, purchaseCount: 25, discount: "-12%", isTop: false),
-        Product(name: "Gaming Chair Ergonomic Office Seat...", imageName: "product3", currentPrice: 145.99, originalPrice: 189.99, rating: 4.8, purchaseCount: 25, discount: "-12%", isTop: false),
-        Product(name: "Cross-country adidas Men's hoodie SUPER...", imageName: "product4", currentPrice: 92.30, originalPrice: 139.99, rating: 4.8, purchaseCount: 25, discount: "-12%", isTop: false)
-    ]
+    @State private var viewModel = HomeViewModel()
     
     let gridColumns = [GridItem(.flexible()), GridItem(.flexible())]
     let categoryColumns = Array(repeating: GridItem(.flexible()), count: 4)
@@ -64,7 +23,7 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                HomeTabBar(products: products)
+                HomeTabBar(products: viewModel.products)
                 
                 ScrollView {
                     VStack(spacing: 36) {
@@ -72,43 +31,23 @@ struct HomeView: View {
                             bannerCarousel
                             categoriesGrid
                             
-                            Button {
+                            PillButton(
+                                title: "See all categories",
+                                systemImage: "square.grid.2x2",
+                                foregroundColor: .navyBlue,
+                                backgroundColor: Color(.systemGray6)
+                            ) {
                                 selectedTab = 1
-                            } label: {
-                                HStack {
-                                    Image(systemName: "square.grid.2x2")
-                                    Text("See all categories")
-                                }
-                                .font(.system(size: 16, weight: .semibold))
-                                .foregroundColor(.navyBlue)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 14)
-                                .background(Color(.systemGray6))
-                                .cornerRadius(25)
                             }
                             .padding(.horizontal)
                         }
                         
                         VStack(spacing: 32) {
-                            
                             productSection
-                            
-                            Button(action: {} ) {
-                                HStack {
-                                    Image(systemName: "arrow.clockwise")
-                                    Text("Load 8 more")
-                                }
-                                .font(.system(size: 16, weight: .semibold))
-                                .foregroundColor(.white)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 14)
-                                .background(Color.navyBlue)
-                                .cornerRadius(25)
-                            }
-                            .padding(.horizontal)
-                            .padding(.bottom, 20)
+                            loadMoreButton
                         }
                     }
+                    
                 }
                 .navigationBarHidden(true)
             }
@@ -118,14 +57,16 @@ struct HomeView: View {
     
     private var bannerCarousel: some View {
         TabView {
-            ZStack(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: 15)
-                    .fill(LinearGradient(colors: [.pink, .purple], startPoint: .leading, endPoint: .trailing))
-                
-                Text("Music sounds better in headphones")
-                    .font(.title2.bold())
-                    .foregroundColor(.white)
-                    .padding()
+            ForEach(viewModel.banners) { banner in
+                ZStack(alignment: .topLeading) {
+                    RoundedRectangle(cornerRadius: 15)
+                        .fill(LinearGradient(colors: banner.colors, startPoint: .leading, endPoint: .trailing))
+                    
+                    Text("Music sounds better in headphones")
+                        .font(.title2.bold())
+                        .foregroundColor(.white)
+                        .padding()
+                }
             }
             .padding(.horizontal)
         }
@@ -137,7 +78,7 @@ struct HomeView: View {
     
     private var categoriesGrid: some View {
         LazyVGrid(columns: categoryColumns, spacing: 20) {
-            ForEach(categories) { category in
+            ForEach(viewModel.categories) { category in
                 Button {
                     withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
                             router.selectedCategoryName = category.name
@@ -175,11 +116,26 @@ struct HomeView: View {
             .padding(.horizontal)
             
             LazyVGrid(columns: gridColumns, spacing: 24) {
-                ForEach(products) { product in
+                ForEach(viewModel.products) { product in
                     ProductCardView(product: product)
                 }
             }
             .padding(.horizontal)
+        }
+    }
+    
+    @ViewBuilder
+    private var loadMoreButton: some View {
+        if viewModel.canLoadMore {
+            PillButton(
+                title: viewModel.isLoadingMore ? "Loading..." : "Load 8 more",
+                systemImage: "arrow.clockwise",
+                isLoading: viewModel.isLoadingMore
+            ) {
+                viewModel.loadMoreProducts()
+            }
+            .padding(.horizontal)
+            .padding(.bottom, 20)
         }
     }
 }
@@ -187,10 +143,11 @@ struct HomeView: View {
 
 struct ProductCardView: View {
     let product: Product
-    
     @EnvironmentObject private var cart: CartStore
     
     var body: some View {
+        let isInCart = cart.contains(product)
+        
         VStack(alignment: .leading, spacing: 8) {
             ZStack(alignment: .top) {
                 Color.cardBackground
@@ -308,7 +265,6 @@ struct FavoriteButton: View {
 struct MainTabView: View {
     @StateObject private var cart = CartStore()
     @StateObject private var wishlist = WishlistStore()
-        
     @EnvironmentObject var router: AppRouter
     
     var body: some View {

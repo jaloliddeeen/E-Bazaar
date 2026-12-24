@@ -19,6 +19,8 @@
 		48690261304A306A00805CE6 /* CartStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48690260304A306A00805CE6 /* CartStore.swift */; };
 		48690263304A391D00805CE6 /* ProductDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48690262304A391D00805CE6 /* ProductDetailsView.swift */; };
 		488A980D30DCE9ED002CA648 /* HomeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 488A980C30DCE9ED002CA648 /* HomeViewModel.swift */; };
+		488A981030DD17E9002CA648 /* HomeModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 488A980F30DD17E9002CA648 /* HomeModels.swift */; };
+		488A981230DD1B4C002CA648 /* PillButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 488A981130DD1B4C002CA648 /* PillButton.swift */; };
 		48A57F8E304CD542002B1137 /* CategoriesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48A57F8D304CD542002B1137 /* CategoriesView.swift */; };
 		48A57F90304F5CF9002B1137 /* CartRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48A57F8F304F5CF9002B1137 /* CartRowView.swift */; };
 		48A57F94304F6245002B1137 /* CartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48A57F93304F6245002B1137 /* CartView.swift */; };
@@ -52,6 +54,8 @@
 		48690260304A306A00805CE6 /* CartStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartStore.swift; sourceTree = "<group>"; };
 		48690262304A391D00805CE6 /* ProductDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductDetailsView.swift; sourceTree = "<group>"; };
 		488A980C30DCE9ED002CA648 /* HomeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewModel.swift; sourceTree = "<group>"; };
+		488A980F30DD17E9002CA648 /* HomeModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeModels.swift; sourceTree = "<group>"; };
+		488A981130DD1B4C002CA648 /* PillButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PillButton.swift; sourceTree = "<group>"; };
 		48A57F8D304CD542002B1137 /* CategoriesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoriesView.swift; sourceTree = "<group>"; };
 		48A57F8F304F5CF9002B1137 /* CartRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartRowView.swift; sourceTree = "<group>"; };
 		48A57F93304F6245002B1137 /* CartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartView.swift; sourceTree = "<group>"; };
@@ -127,6 +131,7 @@
 			isa = PBXGroup;
 			children = (
 				48A57F8F304F5CF9002B1137 /* CartRowView.swift */,
+				488A981130DD1B4C002CA648 /* PillButton.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -134,6 +139,7 @@
 		488A980B30DCE9B8002CA648 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				488A980F30DD17E9002CA648 /* HomeModels.swift */,
 				48690260304A306A00805CE6 /* CartStore.swift */,
 			);
 			path = Models;
@@ -288,6 +294,8 @@
 				48A57FE330571F17002B1137 /* ProfileView.swift in Sources */,
 				48A57FD9305296DE002B1137 /* AddCardView.swift in Sources */,
 				48A57FE53057339A002B1137 /* LinkedCardsView.swift in Sources */,
+				488A981230DD1B4C002CA648 /* PillButton.swift in Sources */,
+				488A981030DD17E9002CA648 /* HomeModels.swift in Sources */,
 				48690263304A391D00805CE6 /* ProductDetailsView.swift in Sources */,
 				4869024D3045B7C400805CE6 /* E_BazaarApp.swift in Sources */,
 				48A57FDD3055381A002B1137 /* AppRouter.swift in Sources */,
