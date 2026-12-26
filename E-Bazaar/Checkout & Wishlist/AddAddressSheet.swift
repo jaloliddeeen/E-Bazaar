@@ -110,20 +110,14 @@ struct AddAddressSheet: View {
     }
     
     private var addButton: some View {
-        Button {
+        PillButton(
+            title: viewModel.saveButtonTitle,
+            isDisabled: !viewModel.isValid
+        ) {
             let address = viewModel.buildAddress()
             onSave(address)
             dismiss()
-        } label: {
-            Text(viewModel.saveButtonTitle)
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundColor(.white)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
-                .background(viewModel.isValid ? Color.navyBlue : Color(.systemGray4))
-                .clipShape(Capsule())
         }
-        .disabled(!viewModel.isValid)
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
         .background(.bar)

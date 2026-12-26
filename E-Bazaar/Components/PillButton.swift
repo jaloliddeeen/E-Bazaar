@@ -9,11 +9,16 @@ import SwiftUI
 
 struct PillButton: View {
     let title: String
-    let systemImage: String
+    var systemImage: String? = nil
     var foregroundColor: Color = .white
     var backgroundColor: Color = .navyBlue
     var isLoading: Bool = false
+    var isDisabled: Bool = false
     let action: () -> Void
+
+    private var effectiveBackground: Color {
+        isDisabled ? Color(.systemGray4) : backgroundColor
+    }
 
     var body: some View {
         Button(action: action) {
@@ -21,7 +26,7 @@ struct PillButton: View {
                 if isLoading {
                     ProgressView()
                         .tint(foregroundColor)
-                } else {
+                } else if let systemImage {
                     Image(systemName: systemImage)
                 }
 
@@ -31,9 +36,9 @@ struct PillButton: View {
             .foregroundColor(foregroundColor)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
-            .background(backgroundColor)
-            .cornerRadius(25)
+            .background(effectiveBackground)
+            .clipShape(Capsule())
         }
-        .disabled(isLoading)
+        .disabled(isDisabled || isLoading)
     }
 }

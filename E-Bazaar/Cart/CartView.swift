@@ -70,18 +70,12 @@ struct CartView: View {
         let canCheckout = viewModel.canCheckout(cart: cart)
         
         return HStack(spacing: 16) {
-            Button {
+            PillButton(
+                title: "Go to checkout",
+                isDisabled: !canCheckout
+            ) {
                 viewModel.proceedToCheckout(cart: cart)
-            } label: {
-                Text("Go to checkout")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .background(canCheckout ? Color.navyBlue : Color(.systemGray4))
-                    .clipShape(Capsule())
             }
-            .disabled(!canCheckout)
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
