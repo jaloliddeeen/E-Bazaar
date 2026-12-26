@@ -7,89 +7,52 @@
 
 import SwiftUI
 
-struct DeliveryAddress: Hashable, Identifiable, Codable {
-    var id: UUID = UUID()
-    let street: String
-    let district: String
-    let region: String
-    let country: String
-    let postcode: String
-    let fullName: String
-    let phoneNumber: String
-    var isDefault: Bool = false
-    
-    var formattedString: String {
-        "\(street), \(district), \(region), \(country), \(postcode)"
-    }
-}
-
 struct AddAddressSheet: View {
-    var addressToEdit: DeliveryAddress? = nil
     var onSave: (DeliveryAddress) -> Void
     
     @Environment(\.dismiss) private var dismiss
+    @StateObject private var viewModel: AddAddressViewModel
     
-    @State private var countryName: String?
-    @State private var region: String?
-    @State private var district: String?
-    @State private var street = ""
-    @State private var postcode = ""
-    @State private var fullName = ""
-    @State private var phoneNumber = ""
-
-    @State private var isPickingCountry = false
-    @State private var isPickingRegion = false
-    @State private var isPickingDistrict = false
-    
-    private var selectedCountry: Country? {
-        LocationSampleData.countries.first { $0.name == countryName }
-    }
-    
-    private var dialCode: String { selectedCountry?.dialCode ?? "+48" }
-    
-    private var isValid: Bool {
-        countryName != nil && region != nil && district != nil &&
-        !street.trimmingCharacters(in: .whitespaces).isEmpty &&
-        !postcode.trimmingCharacters(in: .whitespaces).isEmpty &&
-        !fullName.trimmingCharacters(in: .whitespaces).isEmpty &&
-        !phoneNumber.trimmingCharacters(in: .whitespaces).isEmpty
+    init(addressToEdit: DeliveryAddress? = nil, onSave: @escaping (DeliveryAddress) -> Void) {
+        self.onSave = onSave
+        _viewModel = StateObject(wrappedValue: AddAddressViewModel(addressToEdit: addressToEdit))
     }
     
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    FormSelectionRow(label: "Country", placeholder: "Choose your country", value: countryName) {
-                        isPickingCountry = true
+                    FormSelectionRow(label: "Country", placeholder: "Choose your country", value: viewModel.countryName) {
+                        viewModel.isPickingCountry = true
                     }
 
-                    FormSelectionRow(label: "Region", placeholder: "Choose your region", value: region) {
-                        isPickingRegion = true
+                    FormSelectionRow(label: "Region", placeholder: "Choose your region", value: viewModel.region) {
+                        viewModel.isPickingRegion = true
                     }
-                    .disabled(selectedCountry == nil)
-                    .opacity(selectedCountry == nil ? 0.5 : 1)
+                    .disabled(viewModel.selectedCountry == nil)
+                    .opacity(viewModel.selectedCountry == nil ? 0.5 : 1)
 
-                    FormSelectionRow(label: "District", placeholder: "Choose your district", value: district) {
-                        isPickingDistrict = true
+                    FormSelectionRow(label: "District", placeholder: "Choose your district", value: viewModel.district) {
+                        viewModel.isPickingDistrict = true
                     }
-                    .disabled(region == nil)
-                    .opacity(region == nil ? 0.5 : 1)
+                    .disabled(viewModel.region == nil)
+                    .opacity(viewModel.region == nil ? 0.5 : 1)
                 }
                 
                 Section {
-                    FormTextRow(label: "Address", placeholder: "Enter your address", text: $street)
-                    FormTextRow(label: "Postcode", placeholder: "Enter your postcode", text: $postcode, keyboardType: .numberPad)
+                    FormTextRow(label: "Address", placeholder: "Enter your address", text: $viewModel.street)
+                    FormTextRow(label: "Postcode", placeholder: "Enter your postcode", text: $viewModel.postcode, keyboardType: .numberPad)
                 }
                 
                 Section(header: Text("Recipient")) {
-                    FormTextRow(label: "Full name", placeholder: "Enter your full name", text: $fullName)
+                    FormTextRow(label: "Full name", placeholder: "Enter your full name", text: $viewModel.fullName)
 
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Phone number")
                             .font(.subheadline.weight(.medium))
                         
                         HStack(spacing: 8) {
-                            Text(dialCode)
+                            Text(viewModel.dialCode)
                                 .foregroundColor(.secondary)
                                 .padding(.horizontal, 12)
                                 .frame(height: 48)
@@ -98,7 +61,7 @@ struct AddAddressSheet: View {
                                         .stroke(Color(.systemGray4), lineWidth: 1)
                                 )
                             
-                            TextField("Phone number", text: $phoneNumber)
+                            TextField("Phone number", text: $viewModel.phoneNumber)
                                 .keyboardType(.phonePad)
                                 .padding(.horizontal, 16)
                                 .frame(height: 48)
@@ -115,74 +78,52 @@ struct AddAddressSheet: View {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 addButton
             }
-            .sheet(isPresented: $isPickingCountry) {
+            .listSectionSpacing(.compact)
+            .sheet(isPresented: $viewModel.isPickingCountry) {
                 StringPickerSheet(
                     title: "Country",
-                    options: LocationSampleData.countries.map(\.name),
-                    selection: $countryName
+                    options: viewModel.availableCountries,
+                    selection: $viewModel.countryName
                 )
-                .onChange(of: countryName) { oldValue, newValue in
-                    region = nil
-                    district = nil
+                .onChange(of: viewModel.countryName) { _, _ in
+                    viewModel.countryDidChange()
                 }
             }
-            .sheet(isPresented: $isPickingRegion) {
-                let regions = selectedCountry != nil ? LocationSampleData.regions(for: selectedCountry!) : []
+            .sheet(isPresented: $viewModel.isPickingRegion) {
                 StringPickerSheet(
                     title: "Region",
-                    options: regions,
-                    selection: $region
+                    options: viewModel.availableRegions,
+                    selection: $viewModel.region
                 )
-                .onChange(of: region) { oldValue, newValue in
-                    district = nil
+                .onChange(of: viewModel.region) { _, _ in
+                    viewModel.regionDidChange()
                 }
             }
-            .sheet(isPresented: $isPickingDistrict) {
-                let districts = region != nil ? LocationSampleData.districts(for: region!) : []
+            .sheet(isPresented: $viewModel.isPickingDistrict) {
                 StringPickerSheet(
                     title: "District",
-                    options: districts,
-                    selection: $district
+                    options: viewModel.availableDistricts,
+                    selection: $viewModel.district
                 )
-            }
-            
-            .onAppear {
-                if let address = addressToEdit {
-                    countryName = address.country
-                    region = address.region
-                    district = address.district
-                    street = address.street
-                    postcode = address.postcode
-                    fullName = address.fullName
-                    phoneNumber = address.phoneNumber
-                }
             }
         }
     }
     
     private var addButton: some View {
         Button {
-            let address = DeliveryAddress(
-                street: street,
-                district: district ?? "",
-                region: region ?? "",
-                country: countryName ?? "",
-                postcode: postcode,
-                fullName: fullName,
-                phoneNumber: "\(dialCode) \(phoneNumber)"
-            )
+            let address = viewModel.buildAddress()
             onSave(address)
             dismiss()
         } label: {
-            Text("Add address")
+            Text(viewModel.saveButtonTitle)
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
-                .background(isValid ? Color.navyBlue : Color(.systemGray4))
+                .background(viewModel.isValid ? Color.navyBlue : Color(.systemGray4))
                 .clipShape(Capsule())
         }
-        .disabled(!isValid)
+        .disabled(!viewModel.isValid)
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
         .background(.bar)

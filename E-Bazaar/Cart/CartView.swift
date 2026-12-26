@@ -78,7 +78,7 @@ struct CartView: View {
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
-                    .background(canCheckout ? Color(.systemGray4) : Color.navyBlue)
+                    .background(canCheckout ? Color.navyBlue : Color(.systemGray4))
                     .clipShape(Capsule())
             }
             .disabled(!canCheckout)
