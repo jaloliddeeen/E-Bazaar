@@ -7,10 +7,6 @@
 
 import SwiftUI
 
-enum CartRoute: Hashable {
-    case checkout(total: Double)
-}
-
 struct CartView: View {
     @EnvironmentObject private var cart: CartStore
     @EnvironmentObject var router: AppRouter
