@@ -27,6 +27,8 @@
 		488A981A30DD6109002CA648 /* CategoriesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 488A981930DD6109002CA648 /* CategoriesViewModel.swift */; };
 		488A981C30DFE4DF002CA648 /* CartModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 488A981B30DFE4DF002CA648 /* CartModels.swift */; };
 		488A981E30DFED31002CA648 /* CartViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 488A981D30DFED31002CA648 /* CartViewModel.swift */; };
+		488A982030DFF03C002CA648 /* SelectionCheckbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 488A981F30DFF03C002CA648 /* SelectionCheckbox.swift */; };
+		488A982230DFF228002CA648 /* WishlistStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 488A982130DFF228002CA648 /* WishlistStore.swift */; };
 		48A57F8E304CD542002B1137 /* CategoriesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48A57F8D304CD542002B1137 /* CategoriesView.swift */; };
 		48A57F90304F5CF9002B1137 /* CartRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48A57F8F304F5CF9002B1137 /* CartRowView.swift */; };
 		48A57F94304F6245002B1137 /* CartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48A57F93304F6245002B1137 /* CartView.swift */; };
@@ -68,6 +70,8 @@
 		488A981930DD6109002CA648 /* CategoriesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoriesViewModel.swift; sourceTree = "<group>"; };
 		488A981B30DFE4DF002CA648 /* CartModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartModels.swift; sourceTree = "<group>"; };
 		488A981D30DFED31002CA648 /* CartViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartViewModel.swift; sourceTree = "<group>"; };
+		488A981F30DFF03C002CA648 /* SelectionCheckbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionCheckbox.swift; sourceTree = "<group>"; };
+		488A982130DFF228002CA648 /* WishlistStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WishlistStore.swift; sourceTree = "<group>"; };
 		48A57F8D304CD542002B1137 /* CategoriesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoriesView.swift; sourceTree = "<group>"; };
 		48A57F8F304F5CF9002B1137 /* CartRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartRowView.swift; sourceTree = "<group>"; };
 		48A57F93304F6245002B1137 /* CartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartView.swift; sourceTree = "<group>"; };
@@ -146,6 +150,7 @@
 				488A981130DD1B4C002CA648 /* PillButton.swift */,
 				4869025E3049B11900805CE6 /* HomeTabBar.swift */,
 				48A57F9D30514DE7002B1137 /* FormSelectionRow.swift */,
+				488A981F30DFF03C002CA648 /* SelectionCheckbox.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -156,6 +161,7 @@
 				48A57FDC3055381A002B1137 /* AppRouter.swift */,
 				488A980F30DD17E9002CA648 /* HomeModels.swift */,
 				48690260304A306A00805CE6 /* CartStore.swift */,
+				488A982130DFF228002CA648 /* WishlistStore.swift */,
 				488A981B30DFE4DF002CA648 /* CartModels.swift */,
 				488A981730DD60AE002CA648 /* ShopCategory.swift */,
 				48A57F993050CBB0002B1137 /* LocationSampleData.swift */,
@@ -299,6 +305,7 @@
 				48A57FEE3059F8E6002B1137 /* ChatListView.swift in Sources */,
 				488A981830DD60AE002CA648 /* ShopCategory.swift in Sources */,
 				4869025B3045FF7900805CE6 /* HomeView.swift in Sources */,
+				488A982030DFF03C002CA648 /* SelectionCheckbox.swift in Sources */,
 				488A981C30DFE4DF002CA648 /* CartModels.swift in Sources */,
 				48A57F90304F5CF9002B1137 /* CartRowView.swift in Sources */,
 				48A57FEC3059411D002B1137 /* DeliveryAddressesView.swift in Sources */,
@@ -321,6 +328,7 @@
 				488A981430DD20AD002CA648 /* SearchExperienceVModel.swift in Sources */,
 				48690263304A391D00805CE6 /* ProductDetailsView.swift in Sources */,
 				4869024D3045B7C400805CE6 /* E_BazaarApp.swift in Sources */,
+				488A982230DFF228002CA648 /* WishlistStore.swift in Sources */,
 				48A57FDD3055381A002B1137 /* AppRouter.swift in Sources */,
 				48A57F9E30514DE8002B1137 /* FormSelectionRow.swift in Sources */,
 				488A981630DD3E1F002CA648 /* ProductDetailsViewModel.swift in Sources */,

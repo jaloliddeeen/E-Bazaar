@@ -9,8 +9,7 @@ import SwiftUI
 
 struct CartView: View {
     @EnvironmentObject private var cart: CartStore
-    @EnvironmentObject var router: AppRouter
-    @State private var isShowingCheckout = false
+    @StateObject private var viewModel = CartViewModel()
     
     var body: some View {
         NavigationStack {
@@ -29,47 +28,51 @@ struct CartView: View {
             .navigationBarTitleDisplayMode(.large)
         }
     }
-    
+        
     private var populatedCart: some View {
         List {
             Section {
                 ForEach(cart.lineItems, id: \.product.id) { item in
-                    CartRowView(product: item.product) { cart.remove(item.product) }
+                    CartRowView(product: item.product) { viewModel.remove(item.product, from: cart)
+                    }
                 }
             }
             
             Section {
-                summaryRow("Products (\(cart.selectedItemCount))", value: cart.subTotal)
-                summaryRow("Discount", value: -cart.discount)
-                summaryRow("Delivery cost", value: cart.deliveryCost)
-                summaryRow("Overall", value: cart.overall, isBold: true)
+                ForEach(viewModel.summaryRows(from: cart)) { row in
+                    summaryRow(row)
+                }
             }
             .listRowBackground(Color(.secondarySystemBackground))
         }
         .listStyle(.insetGrouped)
         .safeAreaInset(edge: .bottom, spacing: 0) { checkoutBar }
-        .navigationDestination(isPresented: $isShowingCheckout) {
+        .navigationDestination(isPresented: $viewModel.isShowingCheckout) {
             CheckoutView(total: cart.overall)
         }
     }
     
     
     
-    private func summaryRow(_ title: String, value: Double, isBold: Bool = false) -> some View {
+    private func summaryRow(_ row: CartSummaryRow) -> some View {
             LabeledContent {
-                Text(value, format: .currency(code: "USD"))
+                Text(row.value, format: .currency(code: "USD"))
             } label: {
-                Text(title)
+                Text(row.title)
             }
-            .fontWeight(isBold ? .bold : .regular)
-            .foregroundStyle(isBold ? .primary : .secondary)
+            .fontWeight(row.isBold ? .bold : .regular)
+            .foregroundStyle(row.isBold ? .primary : .secondary)
         }
     
     
     
     private var checkoutBar: some View {
-        HStack(spacing: 16) {
-            Button { isShowingCheckout = true } label: {
+        let canCheckout = viewModel.canCheckout(cart: cart)
+        
+        return HStack(spacing: 16) {
+            Button {
+                viewModel.proceedToCheckout(cart: cart)
+            } label: {
                 Text("Go to checkout")
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundColor(.white)
@@ -85,44 +88,6 @@ struct CartView: View {
         .background(.bar)
     }
 }
-
-
-
-
-
-struct SelectionCheckbox: View {
-    @Binding var isOn: Bool
-    var accessibilityLabel: String
-    
-    var body: some View {
-        Button { isOn.toggle() } label: {
-            Color.clear
-                .frame(width: 24, height: 44)
-                .contentShape(Rectangle())
-                .overlay(
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .fill(isOn ? Color.navyBlue : Color.clear)
-                        .frame(width: 24, height: 24)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                .stroke(isOn ? Color.clear : Color(.systemGray3), lineWidth: 1.5)
-                        )
-                )
-            
-                .overlay{
-                    if isOn {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 12, weight: .bold))
-                            .foregroundColor(.white)
-                    }
-                }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(accessibilityLabel)
-        .accessibilityAddTraits(isOn ? [.isSelected] : [] )
-    }
-}
-
 
 struct QuantityStepper: View {
     @Binding var quantity: Int
@@ -206,13 +171,17 @@ final class WishlistStore: ObservableObject {
     ]
     sampleProducts.forEach { cart.add($0, quantity: 1) }
 
-    return CartView()
-        .environmentObject(cart)
-        .environmentObject(wishlist)
+    return NavigationStack {
+        CartView()
+    }
+    .environmentObject(cart)
+    .environmentObject(wishlist)
 }
 
 #Preview("Empty") {
-    CartView()
-        .environmentObject(CartStore())
-        .environmentObject(WishlistStore())
+    NavigationStack {
+        CartView()
+    }
+    .environmentObject(CartStore())
+    .environmentObject(WishlistStore())
 }
