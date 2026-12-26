@@ -7,41 +7,8 @@
 
 import SwiftUI
 
-struct ShopCategory: Identifiable, Hashable {
-    let id: String
-    let name: String
-    let emoji: String
-}
-
 struct CategoriesView: View {
-    @State private var searchText = ""
-    
-    private let categories = [
-        ShopCategory(id: "books", name: "Books", emoji: "📚"),
-        ShopCategory(id: "home", name: "Home & Kitchen", emoji: "🏠"),
-        ShopCategory(id: "toys", name: "Kids’ Toys", emoji: "🧸"),
-        ShopCategory(id: "clothes", name: "Clothes", emoji: "👕"),
-        ShopCategory(id: "gadgets", name: "Gadgets", emoji: "📱"),
-        ShopCategory(id: "shoes", name: "Shoes", emoji: "👟"),
-        ShopCategory(id: "beauty", name: "Beauty", emoji: "💄"),
-        ShopCategory(id: "sports", name: "Sports", emoji: "⚽️"),
-        ShopCategory(id: "baby", name: "For Babies", emoji: "👶"),
-        ShopCategory(id: "pets", name: "Pet Supplies", emoji: "🐾"),
-        ShopCategory(id: "games", name: "Video Games", emoji: "🎮"),
-        ShopCategory(id: "tools", name: "Tools", emoji: "🛠️"),
-        ShopCategory(id: "health", name: "Healthcare", emoji: "🩺"),
-        ShopCategory(id: "auto", name: "For Auto", emoji: "🚗"),
-        ShopCategory(id: "fishing", name: "Fishing", emoji: "🎣"),
-        ShopCategory(id: "food", name: "Food", emoji: "🥬"),
-        ShopCategory(id: "hygiene", name: "Hygiene", emoji: "🧴"),
-        ShopCategory(id: "office", name: "For Office", emoji: "✏️"),
-        ShopCategory(id: "garden", name: "Garden", emoji: "🪴")
-    ]
-    
-    private var filteredCategories: [ShopCategory] {
-        guard !searchText.isEmpty else { return categories }
-        return categories.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
-    }
+    @StateObject private var viewModel = CategoriesViewModel()
  
     var body: some View {
         ScrollView {
@@ -49,7 +16,7 @@ struct CategoriesView: View {
                 columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: 4),
                 spacing: 22
             ) {
-                ForEach(categories, id: \.self) { category in
+                ForEach(viewModel.filteredCategories) { category in
                     NavigationLink {
                         CategoryProductView(category: category)
                     } label: {
@@ -63,7 +30,7 @@ struct CategoriesView: View {
         }
         .navigationTitle("Categories")
         .navigationBarTitleDisplayMode(.large)
-        .searchable(text: $searchText, prompt: "Search categories")
+        .searchable(text: $viewModel.searchText, prompt: "Search categories")
     }
     
     private func categoryTile(_ category: ShopCategory) -> some View {
@@ -89,21 +56,16 @@ struct CategoriesView: View {
 
 
 struct CategoryProductView: View {
-    let category: ShopCategory
-    
-    @State private var visibleProductCount = 4
+    @StateObject private var viewModel: CategoryProductViewModel
 
-    private var products: [Product] {
-        CategorySampleData.products(for: category)
+    init(category: ShopCategory) {
+        _viewModel = StateObject(wrappedValue: CategoryProductViewModel(category: category))
     }
     
-    private var visibleProducts: ArraySlice<Product> {
-        products.prefix(visibleProductCount)
-    }
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text("Found \(products.count * 16) products")
+                Text("Found \(viewModel.products.count * 16) products")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 16)
@@ -112,66 +74,28 @@ struct CategoryProductView: View {
                     columns: [GridItem(.flexible(), spacing: 16), GridItem(.flexible())],
                     spacing: 28
                 ) {
-                    ForEach(visibleProducts) { product in
+                    ForEach(viewModel.visibleProducts) { product in
                         ProductCardView(product: product)
                     }
                 }
                 .padding(.horizontal, 16)
                 
                 
-                if visibleProductCount < products.count {
-                    Button {
-                        visibleProductCount = min(visibleProductCount + 8, products.count)
-                    } label: {
-                        Label("Load 8 more", systemImage: "arrow.clockwise")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundColor(.white)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
-                            .background(Color.navyBlue)
-                            .clipShape(RoundedRectangle(cornerRadius: 25))
+                if viewModel.canLoadMore {
+                    PillButton(
+                        title: "Load 8 more",
+                        systemImage: "arrow.clockwise"
+                    ) {
+                        viewModel.loadMore()
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
-                    
-                    
                 }
             }
             .padding(.vertical, 16)
         }
-        .navigationTitle(category.name)
+        .navigationTitle(viewModel.category.name)
         .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
-
-
-private enum CategorySampleData {
-    private static let homeNames = [
-        "Stainless steel whistling kettle",
-        "Soft cotton throw blanket",
-        "Bamboo kitchen organizer",
-        "Ceramic dinnerware set"
-    ]
-    
-    
-    private static let allProducts: [Product] = {
-        return (0..<12).map { index in
-            Product(
-                name: homeNames[index % homeNames.count],
-                imageName: "product\((index % 4) + 1)",
-                currentPrice: [10.99, 22.99, 18.49, 34.99][index % 4],
-                originalPrice: [15.99, 29.99, 24.99, 44.99][index % 4],
-                rating: 4.6,
-                purchaseCount: 25,
-                discount: "-12%",
-                isTop: index.isMultiple(of: 3)
-            )
-        }
-    }()
-    
-    static func products(for category: ShopCategory) -> [Product] {
-        allProducts
     }
 }
 
