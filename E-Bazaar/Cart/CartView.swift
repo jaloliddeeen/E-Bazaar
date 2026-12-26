@@ -78,10 +78,10 @@ struct CartView: View {
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
-                    .background(cart.selectedLineItems.isEmpty ? Color(.systemGray4) : Color.navyBlue)
+                    .background(canCheckout ? Color(.systemGray4) : Color.navyBlue)
                     .clipShape(Capsule())
             }
-            .disabled(cart.selectedLineItems.isEmpty)
+            .disabled(!canCheckout)
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
@@ -129,35 +129,6 @@ struct QuantityStepper: View {
         .buttonStyle(.plain)
         .disabled(!isEnabled)
     }
-}
-
-
-final class WishlistStore: ObservableObject {
-    @Published private(set) var products: [UUID: Product] = [:]
-    
-    var items: [Product] {
-        Array(products.values)
-    }
-    
-    func contains(_ product: Product) -> Bool {
-        products[product.id] != nil
-    }
-    
-    func add(_ product: Product) {
-        products[product.id] = product
-    }
-
-    func remove(_ product: Product) {
-        products[product.id] = nil
-    }
-
-    func toggle(_ product: Product) {
-        if contains(product) {
-            remove(product)
-        } else {
-            add(product)
-        }
-    }    
 }
 
 

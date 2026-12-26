@@ -124,6 +124,7 @@
 				4869024C3045B7C400805CE6 /* E_BazaarApp.swift */,
 				488A980E30DCE9F4002CA648 /* ViewModels */,
 				488A980A30DCE9A0002CA648 /* Components */,
+				488A982330DFF39E002CA648 /* Stores */,
 				488A980B30DCE9B8002CA648 /* Models */,
 				48A57FD330520BD8002B1137 /* HomeView */,
 				48A57FD530520C19002B1137 /* Cart */,
@@ -160,8 +161,6 @@
 			children = (
 				48A57FDC3055381A002B1137 /* AppRouter.swift */,
 				488A980F30DD17E9002CA648 /* HomeModels.swift */,
-				48690260304A306A00805CE6 /* CartStore.swift */,
-				488A982130DFF228002CA648 /* WishlistStore.swift */,
 				488A981B30DFE4DF002CA648 /* CartModels.swift */,
 				488A981730DD60AE002CA648 /* ShopCategory.swift */,
 				48A57F993050CBB0002B1137 /* LocationSampleData.swift */,
@@ -179,6 +178,15 @@
 				488A981D30DFED31002CA648 /* CartViewModel.swift */,
 			);
 			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		488A982330DFF39E002CA648 /* Stores */ = {
+			isa = PBXGroup;
+			children = (
+				48690260304A306A00805CE6 /* CartStore.swift */,
+				488A982130DFF228002CA648 /* WishlistStore.swift */,
+			);
+			path = Stores;
 			sourceTree = "<group>";
 		};
 		48A57FD330520BD8002B1137 /* HomeView */ = {
