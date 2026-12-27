@@ -32,6 +32,7 @@
 		488A982530E01593002CA648 /* DeliveryAddress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 488A982430E01593002CA648 /* DeliveryAddress.swift */; };
 		488A982730E015C1002CA648 /* AddAddressViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 488A982630E015C1002CA648 /* AddAddressViewModel.swift */; };
 		488A982930E14A96002CA648 /* PaymentCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 488A982830E14A96002CA648 /* PaymentCard.swift */; };
+		488A982B30E14B09002CA648 /* AddCardViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 488A982A30E14B09002CA648 /* AddCardViewModel.swift */; };
 		48A57F8E304CD542002B1137 /* CategoriesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48A57F8D304CD542002B1137 /* CategoriesView.swift */; };
 		48A57F90304F5CF9002B1137 /* CartRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48A57F8F304F5CF9002B1137 /* CartRowView.swift */; };
 		48A57F94304F6245002B1137 /* CartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48A57F93304F6245002B1137 /* CartView.swift */; };
@@ -78,6 +79,7 @@
 		488A982430E01593002CA648 /* DeliveryAddress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeliveryAddress.swift; sourceTree = "<group>"; };
 		488A982630E015C1002CA648 /* AddAddressViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddAddressViewModel.swift; sourceTree = "<group>"; };
 		488A982830E14A96002CA648 /* PaymentCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentCard.swift; sourceTree = "<group>"; };
+		488A982A30E14B09002CA648 /* AddCardViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddCardViewModel.swift; sourceTree = "<group>"; };
 		48A57F8D304CD542002B1137 /* CategoriesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoriesView.swift; sourceTree = "<group>"; };
 		48A57F8F304F5CF9002B1137 /* CartRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartRowView.swift; sourceTree = "<group>"; };
 		48A57F93304F6245002B1137 /* CartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartView.swift; sourceTree = "<group>"; };
@@ -185,6 +187,7 @@
 				488A981930DD6109002CA648 /* CategoriesViewModel.swift */,
 				488A981D30DFED31002CA648 /* CartViewModel.swift */,
 				488A982630E015C1002CA648 /* AddAddressViewModel.swift */,
+				488A982A30E14B09002CA648 /* AddCardViewModel.swift */,
 			);
 			path = ViewModels;
 			sourceTree = "<group>";
@@ -332,6 +335,7 @@
 				488A980D30DCE9ED002CA648 /* HomeViewModel.swift in Sources */,
 				48A57FE13056D304002B1137 /* WishlistView.swift in Sources */,
 				484E16CE305F459B006F1007 /* OrderListView.swift in Sources */,
+				488A982B30E14B09002CA648 /* AddCardViewModel.swift in Sources */,
 				488A981E30DFED31002CA648 /* CartViewModel.swift in Sources */,
 				48A57F9C3050CD0E002B1137 /* StringPickerSheet.swift in Sources */,
 				4869025F3049B11900805CE6 /* HomeTabBar.swift in Sources */,
