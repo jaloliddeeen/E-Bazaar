@@ -9,9 +9,8 @@ import SwiftUI
 
 struct WishlistView: View {
     @EnvironmentObject var wishlist: WishlistStore
-    @EnvironmentObject var cart: CartStore
     
-    private var columns = [
+    private let columns = [
         GridItem(.flexible(), spacing: 16),
         GridItem(.flexible(), spacing: 16)
     ]
@@ -81,6 +80,7 @@ struct WishlistProductCard: View {
                     .font(.subheadline)
                     .foregroundColor(.primary)
                     .lineLimit(2)
+                    .frame(height: 38, alignment: .topLeading)
                 
                 HStack(spacing: 4) {
                     Image(systemName: "star.fill")

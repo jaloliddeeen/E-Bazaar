@@ -11,7 +11,7 @@ struct StringPickerSheet: View {
     let title: String
     let options: [String]
     @Binding var selection: String?
-    @Environment(\.dismiss) var dismiss
+    @Environment(\.dismiss) private var dismiss
     
     var body: some View {
         NavigationStack {
