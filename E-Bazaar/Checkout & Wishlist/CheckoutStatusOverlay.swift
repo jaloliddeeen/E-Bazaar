@@ -7,25 +7,6 @@
 
 import SwiftUI
 
-enum CheckoutStatus: Identifiable, Equatable, Codable {
-    case awaiting
-    case success(estimatedDelivery: String)
-    case error(message: String, code: String)
-    
-    var id: String {
-        switch self {
-        case .awaiting:
-            return "awaiting"
-        case .success:
-            return "success"
-        case .error:
-            return "error"
-        }
-    }
-}
-
-
-
 struct CheckoutStatusOverlay: View {
     let status: CheckoutStatus
     var onClose: () -> Void = {}
