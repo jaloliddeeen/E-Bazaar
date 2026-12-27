@@ -8,26 +8,7 @@
 import SwiftUI
 
 struct ProfileView: View {
-    @State private var unreadMessagesCount = 1
-    @State private var savedAddressesCount = 2
-    @State private var linkedCardsCount = 2
-    
-    @State private var activeOrders: [CustomerOrder] = [
-            CustomerOrder(
-                id: "6352",
-                status: .initialPreparation,
-                statusDescription: "The seller has confirmed your order – he is already collecting the parcel",
-                estimatedDelivery: "Until October 23",
-                deliveryAddress: "Ölrainstraße 9, Bregenz, Vorarlberg, Austria, 6900",
-                tab: .active,
-                items: [
-                    OrderItem(title: "Teapot Kukmara stainless steel, with a Whistle, 3 liters", price: 10.99, quantity: 1, color: "Black", size: "36-48", imageName: "mug.fill")
-                ],
-                discount: 0.56,
-                deliveryCost: 16.78
-            )
-        ]
-    
+    @StateObject private var viewModel = ProfileViewModel()
     
     var body: some View {
         NavigationStack {
@@ -37,7 +18,7 @@ struct ProfileView: View {
                 }
                 .listRowBackground(Color(.secondarySystemGroupedBackground))
                 
-                if !activeOrders.isEmpty {
+                if !viewModel.activeOrders.isEmpty {
                     Section(header: Text("Active orders")) {
                         activeOrdersCarousel
                     }
@@ -58,8 +39,8 @@ struct ProfileView: View {
                             
                             Spacer()
                             
-                            if unreadMessagesCount > 0 {
-                                Text("\(unreadMessagesCount)")
+                            if viewModel.unreadMessagesCount > 0 {
+                                Text("\(viewModel.unreadMessagesCount)")
                                     .font(.caption.bold())
                                     .foregroundStyle(.white)
                                     .padding(.horizontal, 6)
@@ -81,9 +62,9 @@ struct ProfileView: View {
                         DeliveryAddressesView()
                     } label: {
                         HStack {
-                            Label("Delivery adresses", systemImage: "map")
+                            Label("Delivery addresses", systemImage: "map")
                             Spacer()
-                            Text("\(savedAddressesCount)")
+                            Text("\(viewModel.savedAddressesCount)")
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -94,7 +75,7 @@ struct ProfileView: View {
                         HStack {
                             Label("Linked cards", systemImage: "creditcard")
                             Spacer()
-                            Text("\(linkedCardsCount)")
+                            Text("\(viewModel.linkedCardsCount)")
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -108,7 +89,9 @@ struct ProfileView: View {
     
     private var profileHeaderView: some View {
         NavigationLink {
-            SettingsView()
+            SettingsView(profile: viewModel.userProfile) { updatedProfile in
+                viewModel.updateProfile(updatedProfile)
+            }
         } label: {
             HStack(spacing: 16) {
                 ZStack {
@@ -116,16 +99,16 @@ struct ProfileView: View {
                         .fill(Color.accentColor.opacity(0.15))
                         .frame(width: 64, height: 64)
                     
-                    Text("MJ")
+                    Text(viewModel.userProfile.initials)
                         .font(.title2.bold())
                         .foregroundStyle(Color.accentColor)
                 }
                 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Micheal Jackson")
+                    Text(viewModel.userProfile.fullName)
                         .font(.subheadline)
                     
-                    Text("michaeljackson.gmail.com")
+                    Text(viewModel.userProfile.email)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -138,7 +121,7 @@ struct ProfileView: View {
     
     
     private var activeOrdersCarousel: some View {
-        ForEach(activeOrders) { order in
+        ForEach(viewModel.activeOrders) { order in
             NavigationLink {
                 OrderDetailView(order: order)
             } label: {
@@ -178,33 +161,29 @@ struct ProfileView: View {
 }
 
 
-struct Order: Identifiable {
-    let id: String
-    let status: String
-    let imageName: String
-}
-
-
 struct SettingsView: View {
-    @State private var name: String = "Michael"
-    @State private var surname: String = "Jackson"
-    @State private var phoneNumber: String = "+48 938-231-211"
-    @State private var email: String = "michaeljackson@gmail.com"
+    @StateObject private var viewModel: SettingsViewModel
+    var onSave: (UserProfile) -> Void
     
     @Environment(\.dismiss) private var dismiss
+    
+    init(profile: UserProfile, onSave: @escaping (UserProfile) -> Void) {
+        _viewModel = StateObject(wrappedValue: SettingsViewModel(profile: profile))
+        self.onSave = onSave
+    }
     
     var body: some View {
         Form {
             Section {
-                TextField("Name", text: $name)
-                TextField("Surname", text: $surname)
+                TextField("Name", text: $viewModel.name)
+                TextField("Surname", text: $viewModel.surname)
             }
             
             Section {
-                TextField("Phone number", text: $phoneNumber)
+                TextField("Phone number", text: $viewModel.phoneNumber)
                     .keyboardType(.numberPad)
                 
-                TextField("Email", text: $email)
+                TextField("Email", text: $viewModel.email)
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled(true)
@@ -215,9 +194,11 @@ struct SettingsView: View {
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Save") {
+                    onSave(viewModel.buildProfile())
                     dismiss()
                 }
                 .fontWeight(.semibold)
+                .disabled(!viewModel.isValid)
             }
         }
     }
