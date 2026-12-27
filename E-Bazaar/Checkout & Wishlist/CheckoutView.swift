@@ -8,24 +8,19 @@
 import SwiftUI
 
 struct CheckoutView: View {
-    let total: Double
-    
     @EnvironmentObject var router: AppRouter
     @EnvironmentObject var cart: CartStore
+    @StateObject private var viewModel: CheckoutViewModel
     
-    @State private var navigateToAddAddress = false
-    @State private var navigateToAddCard = false
-    
-    @State private var deliveryAddress: DeliveryAddress? = nil
-    @State private var paymentCard: PaymentCard? = nil
-
-    @State private var checkoutStatus: CheckoutStatus? = nil
+    init(total: Double) {
+        _viewModel = StateObject(wrappedValue: CheckoutViewModel(total: total))
+    }
     
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 sectionCard(title: "Delivery address") {
-                    if let address = deliveryAddress {
+                    if let address = viewModel.deliveryAddress {
                         HStack(alignment: .center, spacing: 12) {
                             Text(address.formattedString)
                                 .font(.subheadline)
@@ -35,7 +30,7 @@ struct CheckoutView: View {
                             Spacer()
                             
                             Button("Change") {
-                                navigateToAddAddress = true
+                                viewModel.navigateToAddAddress = true
                             }
                             .font(.subheadline.weight(.medium))
                             .foregroundColor(.primary)
@@ -45,7 +40,7 @@ struct CheckoutView: View {
                         }
                     } else {
                         Button {
-                            navigateToAddAddress = true
+                            viewModel.navigateToAddAddress = true
                         } label: {
                             HStack {
                                 Image(systemName: "plus")
@@ -61,7 +56,7 @@ struct CheckoutView: View {
                 }
                  
                 sectionCard(title: "Payment method") {
-                    if let card = paymentCard {
+                    if let card = viewModel.paymentCard {
                         HStack(alignment: .center, spacing: 12) {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("•••• •••• •••• \(card.lastFourDigits)")
@@ -76,7 +71,7 @@ struct CheckoutView: View {
                             Spacer()
                             
                             Button("Change") {
-                                navigateToAddCard = true
+                                viewModel.navigateToAddCard = true
                             }
                             .font(.subheadline.weight(.medium))
                             .foregroundColor(.primary)
@@ -86,7 +81,7 @@ struct CheckoutView: View {
                         }
                     } else {
                         Button {
-                            navigateToAddCard = true
+                            viewModel.navigateToAddCard = true
                         } label: {
                             HStack {
                                 Image(systemName: "plus")
@@ -108,48 +103,32 @@ struct CheckoutView: View {
         .navigationTitle("Checkout")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom, spacing: 0) { confirmButton }
-        .navigationDestination(isPresented: $navigateToAddAddress) {
-            AddAddressSheet { savedAddress in
-                deliveryAddress = savedAddress
+        .navigationDestination(isPresented: $viewModel.navigateToAddAddress) {
+            AddAddressSheet(addressToEdit: viewModel.deliveryAddress) { savedAddress in
+                viewModel.saveAddress(savedAddress)
             }
         }
-        .navigationDestination(isPresented: $navigateToAddCard) {
+        .navigationDestination(isPresented: $viewModel.navigateToAddCard) {
             AddCardView { savedCard in
-                paymentCard = savedCard
+                viewModel.saveCard(savedCard)
             }
         }
         .overlay {
-            if let status = checkoutStatus {
+            if let status = viewModel.checkoutStatus {
                 CheckoutStatusOverlay(
                     status: status,
                     onClose: {
-                        checkoutStatus = nil
+                        viewModel.dismissStatus()
                     },
                     onPrimaryAction: {
-                        checkoutStatus = nil
-                        navigateToHome()
+                        viewModel.completeOrderAndNavigateToHome(cart: cart, router: router)
                     },
                     onSecondaryAction: {
-                        checkoutStatus = nil
-                        navigateToOrders()
+                        viewModel.completeOrderAndNavigateToOrders(cart: cart, router: router)
                     }
                 )
             }
         }
-    }
-    
-    
-    private func navigateToHome() {
-        cart.clearCart()
-        router.cartPath = NavigationPath()
-        router.isShowingCheckout = false
-        router.selectedTab = 0
-    }
-    
-    private func navigateToOrders() {
-        cart.clearCart()
-        router.cartPath = NavigationPath()
-        router.selectedTab = 4
     }
     
      
@@ -162,56 +141,25 @@ struct CheckoutView: View {
         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
      
-    private func placeholderButton(label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack {
-                Image(systemName: "plus")
-                Text(label)
-                Spacer()
-            }
-            .font(.subheadline.weight(.medium))
-            .foregroundColor(.accentColor)
-            .padding(.horizontal, 16)
-            .frame(height: 52)
-            .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        }
-        .buttonStyle(.plain)
-    }
-     
     private var totalRow: some View {
         HStack {
             Text("Total to be paid:").font(.headline)
             Spacer()
-            Text(total, format: .currency(code: "USD")).font(.headline)
+            Text(viewModel.total, format: .currency(code: "USD")).font(.headline)
         }
         .padding(.horizontal, 4)
     }
      
     private var confirmButton: some View {
-        Button {
-            processPaymentStimulation()
-        } label: {
-            Text("Confirm the order")
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundColor(.white)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
-                .background(deliveryAddress != nil && paymentCard != nil ? Color.navyBlue : Color(.systemGray4))
-                .clipShape(Capsule())
+        PillButton(
+            title: "Confirm the order",
+            isDisabled: !viewModel.canConfirm
+        ) {
+            viewModel.processPaymentSimulation()
         }
-        .disabled(deliveryAddress == nil || paymentCard == nil)
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
         .background(.bar)
-    }
-    
-    
-    private func processPaymentStimulation() {
-        checkoutStatus = .awaiting
-        
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
-            checkoutStatus = .success(estimatedDelivery: "Nov 23, 2027")
-        }
     }
 }
 
@@ -219,5 +167,6 @@ struct CheckoutView: View {
     NavigationStack {
         CheckoutView(total: 334.21)
             .environmentObject(AppRouter())
+            .environmentObject(CartStore())
     }
 }
