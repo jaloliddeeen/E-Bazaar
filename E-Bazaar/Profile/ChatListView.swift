@@ -6,28 +6,6 @@
 //
 
 import SwiftUI
-import PhotosUI
-
-struct ChatConversation: Identifiable, Hashable, Codable {
-    var id: String { storeName }
-    let storeName: String
-    let storeAvatar: String
-    let lastMessage: String
-    let timeString: String
-    var unreadCount: Int = 0
-    var isReadByRecipient: Bool = false
-    var messages: [ChatMessage] = []
-}
-
-struct ChatMessage: Identifiable, Hashable, Codable {
-    var id = UUID()
-    let senderName: String
-    let text: String
-    let isFromUser: Bool
-    let timestamp: String
-    var attachmentName: String? = nil
-    var attachmentSize: String? = nil
-}
 
 struct ChatListView: View {
     @State private var searchText = ""
