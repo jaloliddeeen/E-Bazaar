@@ -9,14 +9,12 @@ import SwiftUI
 
 struct OrderListView: View {
     
-    private var filteredOrders: [CustomerOrder] {
-        orders.filter { $0.tab == selectedTab}
-    }
+    @StateObject private var viewModel = OrderListViewModel()
     
     var body: some View {
         VStack(spacing: 0) {
-            Picker("Orders filter", selection: $selectedTab) {
-                Text("Active (\(orders.filter { $0.tab == .active}.count))").tag(OrderTab.active)
+            Picker("Orders filter", selection: $viewModel.selectedTab) {
+                Text("Active(\(viewModel.activeOrdersCount))").tag(OrderTab.active)
                 Text("Archive").tag(OrderTab.archive)
                 Text("Dispute").tag(OrderTab.dispute)
             }
@@ -26,9 +24,9 @@ struct OrderListView: View {
             .padding(.bottom, 6)
             .background(Color(.systemGroupedBackground))
             
-            if filteredOrders.isEmpty {
+            if viewModel.filteredOrders.isEmpty {
                 ContentUnavailableView(
-                    "No \(selectedTab.rawValue) Orders",
+                    "No \(viewModel.selectedTab.rawValue) Orders",
                     systemImage: "cube.box",
                     description: Text("You don't have any orders under this section")
                 )
@@ -36,7 +34,7 @@ struct OrderListView: View {
                 .background(Color(.systemGroupedBackground))
             } else {
                 List {
-                    ForEach(filteredOrders) { order in
+                    ForEach(viewModel.filteredOrders) { order in
                         Section {
                             NavigationLink {
                                 OrderDetailView(order: order)
@@ -105,256 +103,23 @@ struct OrderRowView: View {
 }
 
 struct OrderDetailView: View {
-    let order: CustomerOrder
-    
-    @State private var showCancelConfirmation = false
-    @State private var showDisputeConfirmation = false
-    @State private var copiedTrackingNumber = false
-    @State private var showOpenDisputeSheet = false
-    
-    @State private var hasDisputed = false
-    @State private var showCancelDisputeConfirmation = false
-    @State private var showResolveDisputeConfirmation = false
+    @StateObject private var viewModel: OrderDetailViewModel
     @Environment(\.dismiss) private var dismiss
-    
-    private var shouldShowDisputeBanner: Bool {
-        order.status == .disputed || hasDisputed
+
+    init(order: CustomerOrder) {
+        _viewModel = StateObject(wrappedValue: OrderDetailViewModel(order: order))
     }
-    
+
     var body: some View {
         List {
-            Section {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        Text("Order ID - \(order.id)")
-                            .font(.headline)
-                        
-                        Spacer()
-                        
-                        Text(order.status.rawValue)
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 5)
-                            .background(order.status.tintColor, in: Capsule())
-                    }
-                    
-                    Text(order.statusDescription)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .italic()
-                    
-                    if order.status == .delivered {
-                        HStack(spacing: 12) {
-                            Button(action: repeatOrder) {
-                                Text("Repeat order")
-                                    .font(.subheadline.weight(.semibold))
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 10)
-                            }
-                            .buttonStyle(.bordered)
-                            .tint(Color.accentColor)
-                            .clipShape(Capsule())
-                            
-                            Button(action: rateProduct) {
-                                Text("Rate product")
-                                    .font(.subheadline.weight(.semibold))
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 10)
-                            }
-                            .buttonStyle(.bordered)
-                            .tint(Color.accentColor)
-                            .clipShape(Capsule())
-                        }
-                        .padding(.top, 4)
-                    }
-                }
-                .padding(.vertical, 4)
+            statusSection
+            if viewModel.isDisputed {
+                disputeSection
             }
-            
-            if shouldShowDisputeBanner {
-                Section {
-                    Text("You disputed this product. Please wait for 48 hours. We will let you know if there is something new")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                    
-                    Button(role: .destructive) {
-                        showCancelDisputeConfirmation = true
-                    } label: {
-                        Label("Cancel dispute", systemImage: "xmark.circle")
-                            .foregroundStyle(.red)
-                    }
-                    
-                    Button {
-                        showResolveDisputeConfirmation = true
-                    } label: {
-                        Label("Resolve dispute", systemImage: "checkmark.circle")
-                            .foregroundStyle(.green)
-                    }
-                } header: {
-                    Text("Dispute")
-                }
-            }
-            
-            Section {
-                HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: "box.truck.fill")
-                        .foregroundStyle(Color.accentColor)
-                        .font(.headline)
-                    
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(order.tab == .archive ? "Delivered" : "Estimated delivery")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        
-                        Text(order.estimatedDelivery)
-                            .font(.subheadline.weight(.semibold))
-                    }
-                }
-                .padding(.vertical, 2)
-                
-                HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: "mappin.circle.fill")
-                        .foregroundStyle(.red)
-                        .font(.title2)
-                    
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Delivery address")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        
-                        Text(order.deliveryAddress)
-                            .font(.subheadline)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .padding(.vertical, 2)
-                
-                if let tracking = order.trackingNumber {
-                    HStack(alignment: .center, spacing: 12) {
-                        Image(systemName: "barcode.viewfinder")
-                            .foregroundStyle(Color.accentColor)
-                            .font(.title3)
-                        
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Track number")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                            
-                            Text(tracking)
-                                .font(.subheadline.weight(.medium))
-                        }
-                        
-                        Spacer()
-                        
-                        Button {
-                            UIPasteboard.general.string = tracking
-                            copiedTrackingNumber = true
-                        } label: {
-                            Image(systemName: copiedTrackingNumber ? "checkmark" : "doc.on.doc")
-                                .foregroundStyle(copiedTrackingNumber ? .green : Color.accentColor)
-                        }
-                        .buttonStyle(.plain)
-                        .sensoryFeedback(.success, trigger: copiedTrackingNumber)
-                    }
-                    .padding(.vertical, 2)
-                }
-            }
-            
-            Section("Products (\(order.totalProductsCount))") {
-                ForEach(order.items) { item in
-                    HStack(spacing: 12) {
-                        Image(systemName: item.imageName)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 32, height: 32)
-                            .padding(10)
-                            .background(Color(.secondarySystemBackground))
-                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            .foregroundStyle(Color.accentColor)
-                        
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack {
-                                Text("$\(String(format: "%.2f", item.price))")
-                                    .font(.headline)
-                                
-                                Text("x\(item.quantity)")
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
-                            }
-                            
-                            Text(item.title)
-                                .font(.subheadline)
-                                .lineLimit(2)
-                            
-                            Text("Color: \(item.color),    Size: \(item.size)")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .padding(.vertical, 4)
-                }
-            }
-            
-            Section {
-                HStack {
-                    Text("Products (\(order.totalProductsCount))")
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Text("$\(String(format: "%.2f", order.subtotal))")
-                }
-                HStack {
-                    Text("Discount")
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Text("-$\(String(format: "%.2f", order.discount))")
-                        .foregroundStyle(.green)
-                }
-                HStack {
-                    Text("Delivery cost")
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Text("$\(String(format: "%.2f", order.deliveryCost))")
-                }
-                HStack {
-                    Text("Overall")
-                        .font(.headline)
-                    Spacer()
-                    Text("$\(String(format: "%.2f", order.overallTotal))")
-                        .font(.title3.bold())
-                        .foregroundColor(Color.accentColor)
-                }
-            }
-            
-            Section("Help with order") {
-                NavigationLink {
-                    ChatDetailView(conversation: ChatConversation(
-                        storeName: "Seller Support",
-                        storeAvatar: "bubble.left.and.bubble.right.fill",
-                        lastMessage: "How can we help with order #\(order.id)?",
-                        timeString: "Now"
-                    ))
-                } label: {
-                    Label("Chat with the seller", systemImage: "message.fill")
-                        .foregroundStyle(Color.accentColor)
-                }
-                
-                if order.tab == .active {
-                    Button(role: .destructive) {
-                        showCancelConfirmation = true
-                    } label: {
-                        Label("Cancel the order", systemImage: "xmark.circle.fill")
-                            .foregroundStyle(.red)
-                    }
-                } else if !shouldShowDisputeBanner {
-                    Button {
-                        showDisputeConfirmation = true
-                    } label: {
-                        Label("Open dispute", systemImage: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.orange)
-                    }
-                }
-            }
+            deliverySection
+            productsSection
+            priceSummarySection
+            helpSection
         }
         .listStyle(.insetGrouped)
         .listSectionSpacing(.compact)
@@ -364,44 +129,40 @@ struct OrderDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         
         .confirmationDialog(
-            "Cancel order #\(order.id)?",
-            isPresented: $showCancelConfirmation,
-            titleVisibility:.visible
+            "Cancel order #\(viewModel.order.id)?",
+            isPresented: $viewModel.showCancelConfirmation,
+            titleVisibility: .visible
         ) {
-            Button("Cancel order", role: .destructive) {
-                dismiss()
-            }
+            Button("Cancel order", role: .destructive) { dismiss() }
             Button("Keep order", role: .cancel) {}
         } message: {
             Text("Are you sure you want to cancel this order? This action cannot be undone.")
         }
         
         .confirmationDialog(
-            "Open dispute for order #\(order.id)?",
-            isPresented: $showDisputeConfirmation,
+            "Open dispute for order #\(viewModel.order.id)?",
+            isPresented: $viewModel.showDisputeConfirmation,
             titleVisibility: .visible
         ) {
-                Button("Open dispute", role: .destructive) {
-                    showOpenDisputeSheet = true
-                }
-                Button("Cancel", role: .cancel) {}
+            Button("Open dispute", role: .destructive) { viewModel.showOpenDisputeSheet = true }
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text("Opening a dispute will notify our support team to step in and mediate with the seller.")
         }
         
-        .sheet(isPresented: $showOpenDisputeSheet) {
-            OpenDisputeView(order: order) {
-                withAnimation { hasDisputed = true }
+        .sheet(isPresented: $viewModel.showOpenDisputeSheet) {
+            OpenDisputeView(order: viewModel.order) {
+                withAnimation { viewModel.markDisputed() }
             }
         }
         
         .confirmationDialog(
             "Cancel dispute?",
-            isPresented: $showCancelDisputeConfirmation,
+            isPresented: $viewModel.showCancelDisputeConfirmation,
             titleVisibility: .visible
         ) {
             Button("Cancel dispute", role: .destructive) {
-                withAnimation { hasDisputed = false }
+                withAnimation { viewModel.closeDispute() }
             }
             Button("Keep dispute", role: .cancel) {}
         } message: {
@@ -410,27 +171,264 @@ struct OrderDetailView: View {
         
         .confirmationDialog(
             "Resolve dispute?",
-            isPresented: $showResolveDisputeConfirmation,
+            isPresented: $viewModel.showResolveDisputeConfirmation,
             titleVisibility: .visible
         ) {
             Button("Mark as resolved") {
-                withAnimation { hasDisputed = false }
+                withAnimation { viewModel.closeDispute() }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("By resolving this dispute, you confirm the issue has been settled with the seller.")
         }
     }
-    
-    private func repeatOrder() {
-        // Adds items back to Cart
+
+    private var statusSection: some View {
+        let order = viewModel.order
+        return Section {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Text("Order ID - \(order.id)")
+                        .font(.headline)
+
+                    Spacer()
+
+                    Text(order.status.rawValue)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 5)
+                        .background(order.status.tintColor, in: Capsule())
+                }
+
+                Text(order.statusDescription)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .italic()
+
+                if order.status == .delivered {
+                    HStack(spacing: 12) {
+                        Button(action: viewModel.repeatOrder) {
+                            Text("Repeat order")
+                                .font(.subheadline.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 10)
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(Color.accentColor)
+                        .clipShape(Capsule())
+
+                        Button(action: viewModel.rateProduct) {
+                            Text("Rate product")
+                                .font(.subheadline.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 10)
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(Color.accentColor)
+                        .clipShape(Capsule())
+                    }
+                    .padding(.top, 4)
+                }
+            }
+            .padding(.vertical, 4)
+        }
     }
-    
-    private func rateProduct() {
-        // Opens product rating view/sheet
+
+    private var disputeSection: some View {
+        Section {
+            Text("You disputed this product. Please wait for 48 hours. We will let you know if there is something new")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+
+            Button(role: .destructive) {
+                viewModel.showCancelDisputeConfirmation = true
+            } label: {
+                Label("Cancel dispute", systemImage: "xmark.circle")
+                    .foregroundStyle(.red)
+            }
+
+            Button {
+                viewModel.showResolveDisputeConfirmation = true
+            } label: {
+                Label("Resolve dispute", systemImage: "checkmark.circle")
+                    .foregroundStyle(.green)
+            }
+        } header: {
+            Text("Dispute")
+        }
+    }
+
+    private var deliverySection: some View {
+        let order = viewModel.order
+        return Section {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "box.truck.fill")
+                    .foregroundStyle(Color.accentColor)
+                    .font(.headline)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(order.tab == .archive ? "Delivered" : "Estimated delivery")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                    Text(order.estimatedDelivery)
+                        .font(.subheadline.weight(.semibold))
+                }
+            }
+            .padding(.vertical, 2)
+
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "mappin.circle.fill")
+                    .foregroundStyle(.red)
+                    .font(.title2)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Delivery address")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                    Text(order.deliveryAddress)
+                        .font(.subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(.vertical, 2)
+
+            if let tracking = order.trackingNumber {
+                HStack(alignment: .center, spacing: 12) {
+                    Image(systemName: "barcode.viewfinder")
+                        .foregroundStyle(Color.accentColor)
+                        .font(.title3)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Track number")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+
+                        Text(tracking)
+                            .font(.subheadline.weight(.medium))
+                    }
+
+                    Spacer()
+
+                    Button(action: viewModel.copyTrackingNumber) {
+                        Image(systemName: viewModel.copiedTrackingNumber ? "checkmark" : "doc.on.doc")
+                            .foregroundStyle(viewModel.copiedTrackingNumber ? .green : Color.accentColor)
+                    }
+                    .buttonStyle(.plain)
+                    .sensoryFeedback(.success, trigger: viewModel.copiedTrackingNumber)
+                }
+                .padding(.vertical, 2)
+            }
+        }
+    }
+
+    private var productsSection: some View {
+        let order = viewModel.order
+        return Section("Products (\(order.totalProductsCount))") {
+            ForEach(order.items) { item in
+                HStack(spacing: 12) {
+                    Image(systemName: item.imageName)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 32, height: 32)
+                        .padding(10)
+                        .background(Color(.secondarySystemBackground))
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .foregroundStyle(Color.accentColor)
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            // UPDATE: Cleaner & faster for compiler than String(format:)
+                            Text(item.price, format: .currency(code: "USD"))
+                                .font(.headline)
+
+                            Text("x\(item.quantity)")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+
+                        Text(item.title)
+                            .font(.subheadline)
+                            .lineLimit(2)
+
+                        Text("Color: \(item.color),    Size: \(item.size)")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .padding(.vertical, 4)
+            }
+        }
+    }
+
+    private var priceSummarySection: some View {
+        let order = viewModel.order
+        return Section {
+            HStack {
+                Text("Products (\(order.totalProductsCount))")
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text(order.subtotal, format: .currency(code: "USD"))
+            }
+            HStack {
+                Text("Discount")
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text(-order.discount, format: .currency(code: "USD"))
+                    .foregroundStyle(.green)
+            }
+            HStack {
+                Text("Delivery cost")
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text(order.deliveryCost, format: .currency(code: "USD"))
+            }
+            HStack {
+                Text("Overall")
+                    .font(.headline)
+                Spacer()
+                Text(order.overallTotal, format: .currency(code: "USD"))
+                    .font(.title3.bold())
+                    .foregroundColor(Color.accentColor)
+            }
+        }
+    }
+
+    private var helpSection: some View {
+        let order = viewModel.order
+        return Section("Help with order") {
+            NavigationLink {
+                ChatDetailView(conversation: ChatConversation(
+                    storeName: "Seller Support",
+                    storeAvatar: "bubble.left.and.bubble.right.fill",
+                    lastMessage: "How can we help with order #\(order.id)?",
+                    timeString: "Now"
+                ))
+            } label: {
+                Label("Chat with the seller", systemImage: "message.fill")
+                    .foregroundStyle(Color.accentColor)
+            }
+
+            if order.tab == .active {
+                Button(role: .destructive) {
+                    viewModel.showCancelConfirmation = true
+                } label: {
+                    Label("Cancel the order", systemImage: "xmark.circle.fill")
+                        .foregroundStyle(.red)
+                }
+            } else if !viewModel.isDisputed {
+                Button {
+                    viewModel.showDisputeConfirmation = true
+                } label: {
+                    Label("Open dispute", systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                }
+            }
+        }
     }
 }
-
 
 #Preview("Orders list") {
     NavigationStack {
