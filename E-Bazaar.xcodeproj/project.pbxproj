@@ -42,6 +42,8 @@
 		488A983930E270C3002CA648 /* LinkedCardsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 488A983830E270C3002CA648 /* LinkedCardsViewModel.swift */; };
 		488A983B30E273BC002CA648 /* ChatModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 488A983A30E273BC002CA648 /* ChatModels.swift */; };
 		488A983D30E27428002CA648 /* ChatListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 488A983C30E27428002CA648 /* ChatListViewModel.swift */; };
+		488A983F30E27B15002CA648 /* OrderModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 488A983E30E27B15002CA648 /* OrderModels.swift */; };
+		488A984130E27B69002CA648 /* OrderViewModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 488A984030E27B69002CA648 /* OrderViewModels.swift */; };
 		48A57F8E304CD542002B1137 /* CategoriesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48A57F8D304CD542002B1137 /* CategoriesView.swift */; };
 		48A57F90304F5CF9002B1137 /* CartRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48A57F8F304F5CF9002B1137 /* CartRowView.swift */; };
 		48A57F94304F6245002B1137 /* CartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48A57F93304F6245002B1137 /* CartView.swift */; };
@@ -98,6 +100,8 @@
 		488A983830E270C3002CA648 /* LinkedCardsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkedCardsViewModel.swift; sourceTree = "<group>"; };
 		488A983A30E273BC002CA648 /* ChatModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatModels.swift; sourceTree = "<group>"; };
 		488A983C30E27428002CA648 /* ChatListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatListViewModel.swift; sourceTree = "<group>"; };
+		488A983E30E27B15002CA648 /* OrderModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrderModels.swift; sourceTree = "<group>"; };
+		488A984030E27B69002CA648 /* OrderViewModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrderViewModels.swift; sourceTree = "<group>"; };
 		48A57F8D304CD542002B1137 /* CategoriesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoriesView.swift; sourceTree = "<group>"; };
 		48A57F8F304F5CF9002B1137 /* CartRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartRowView.swift; sourceTree = "<group>"; };
 		48A57F93304F6245002B1137 /* CartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartView.swift; sourceTree = "<group>"; };
@@ -196,6 +200,7 @@
 				488A983030E15B0A002CA648 /* UserProfile.swift */,
 				488A983630E27088002CA648 /* CreditCard.swift */,
 				488A983A30E273BC002CA648 /* ChatModels.swift */,
+				488A983E30E27B15002CA648 /* OrderModels.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -215,6 +220,7 @@
 				488A983430E15FB3002CA648 /* DeliveryAddressesVModel.swift */,
 				488A983830E270C3002CA648 /* LinkedCardsViewModel.swift */,
 				488A983C30E27428002CA648 /* ChatListViewModel.swift */,
+				488A984030E27B69002CA648 /* OrderViewModels.swift */,
 			);
 			path = ViewModels;
 			sourceTree = "<group>";
@@ -381,6 +387,7 @@
 				488A981230DD1B4C002CA648 /* PillButton.swift in Sources */,
 				488A981030DD17E9002CA648 /* HomeModels.swift in Sources */,
 				488A981430DD20AD002CA648 /* SearchExperienceVModel.swift in Sources */,
+				488A983F30E27B15002CA648 /* OrderModels.swift in Sources */,
 				48690263304A391D00805CE6 /* ProductDetailsView.swift in Sources */,
 				4869024D3045B7C400805CE6 /* E_BazaarApp.swift in Sources */,
 				488A982230DFF228002CA648 /* WishlistStore.swift in Sources */,
@@ -391,6 +398,7 @@
 				488A983330E15BA1002CA648 /* ProfileViewModel.swift in Sources */,
 				488A983530E15FB3002CA648 /* DeliveryAddressesVModel.swift in Sources */,
 				48690261304A306A00805CE6 /* CartStore.swift in Sources */,
+				488A984130E27B69002CA648 /* OrderViewModels.swift in Sources */,
 				488A982930E14A96002CA648 /* PaymentCard.swift in Sources */,
 				48A57FEA30593981002B1137 /* NotificationSettingsView.swift in Sources */,
 				48A57FA030515120002B1137 /* AddAddressSheet.swift in Sources */,
