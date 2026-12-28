@@ -9,62 +9,42 @@ import SwiftUI
 import PhotosUI
 
 struct OpenDisputeView: View {
-    let order: CustomerOrder
-    var onSubmit: () -> Void = {}
     @Environment(\.dismiss) private var dismiss
-    
-    @State private var disputeTitle: String = ""
-    @State private var detailedDescription: String = ""
-    @State private var selectedReasons: Set<String> = []
-    
-    @State private var selectedPhotoItems: [PhotosPickerItem] = []
-    @State private var selectedImages: [UIImage] = []
-    
-    private let predefinedReasons: [String] = [
-        "It's not what I expected",
-        "It's broken",
-        "It looks very bad",
-        "My address was wrong",
-        "Delivery box was wrong"
-    ]
-    
-    private var isFormValid: Bool {
-        !disputeTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-        !detailedDescription.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-        !selectedReasons.isEmpty
+    @StateObject private var viewModel: OpenDisputeViewModel
+    var onSubmit: () -> Void
+
+    init(order: CustomerOrder, onSubmit: @escaping () -> Void = {}) {
+        _viewModel = StateObject(wrappedValue: OpenDisputeViewModel(order: order))
+        self.onSubmit = onSubmit
     }
     
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    LabeledContent("Order ID", value: order.id)
-                    LabeledContent("Status", value: order.status.rawValue)
+                    LabeledContent("Order ID", value: viewModel.order.id)
+                    LabeledContent("Status", value: viewModel.order.status.rawValue)
                 } header: {
                     Text("Order info")
                 }
                 
                 Section {
-                    TextField("What's the dispute about", text: $disputeTitle)
+                    TextField("What's the dispute about", text: $viewModel.disputeTitle)
                 } header: {
                     Text("Title")
                 }
                 
                 Section {
-                    TextField("Write briefly about the situation", text: $detailedDescription, axis: .vertical)
+                    TextField("Write briefly about the situation", text: $viewModel.detailedDescription, axis: .vertical)
                         .lineLimit(4...8)
                 } header: {
                     Text("Dispute description")
                 }
                 
                 Section {
-                    ForEach(predefinedReasons, id: \.self) { reason in
+                    ForEach(viewModel.predefinedReasons, id: \.self) { reason in
                         Button {
-                            if selectedReasons.contains(reason) {
-                                selectedReasons.remove(reason)
-                            } else {
-                                selectedReasons.insert(reason)
-                            }
+                            viewModel.toggleReason(reason)
                         } label: {
                             HStack {
                                 Text(reason)
@@ -72,7 +52,7 @@ struct OpenDisputeView: View {
                                 
                                 Spacer()
                                 
-                                if selectedReasons.contains(reason) {
+                                if viewModel.isReasonSelected(reason) {
                                     Image(systemName: "checkmark")
                                         .font(.body.weight(.semibold))
                                         .foregroundStyle(Color.accentColor)
@@ -87,23 +67,25 @@ struct OpenDisputeView: View {
                 }
                 
                 Section {
+                    let hasPhotos = !viewModel.selectedImages.isEmpty
+                    
                     PhotosPicker(
-                        selection: $selectedPhotoItems,
+                        selection: $viewModel.selectedPhotoItems,
                         maxSelectionCount: 5,
                         matching: .images,
                         photoLibrary: .shared()
                     ) {
                         Label (
-                            selectedImages.isEmpty ? "Add photos" : "Add more photos",
+                            hasPhotos ? "Add more photos" : "Add photos",
                             systemImage: "photo.badge.plus"
                         )
                     }
                     
-                    if !selectedImages.isEmpty {
+                    if !viewModel.selectedImages.isEmpty {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 12) {
-                                ForEach(selectedImages.indices, id: \.self) { index in
-                                    Image(uiImage: selectedImages[index])
+                                ForEach(viewModel.selectedImages.indices, id: \.self) { index in
+                                    Image(uiImage: viewModel.selectedImages[index])
                                         .resizable()
                                         .scaledToFill()
                                         .frame(width: 72, height: 72)
@@ -111,10 +93,7 @@ struct OpenDisputeView: View {
                                         .overlay(alignment: .topTrailing) {
                                             Button {
                                                 withAnimation {
-                                                    selectedImages.remove(at: index)
-                                                    if index < selectedPhotoItems.count {
-                                                        selectedPhotoItems.remove(at: index)
-                                                    }
+                                                    viewModel.removePhoto(at: index)
                                                 }
                                             } label: {
                                                 Image(systemName: "xmark.circle.fill")
@@ -136,6 +115,7 @@ struct OpenDisputeView: View {
             }
             .navigationTitle("Open dispute")
             .navigationBarTitleDisplayMode(.inline)
+            .listSectionSpacing(.compact)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {
@@ -148,23 +128,12 @@ struct OpenDisputeView: View {
                         submitDispute()
                     }
                     .fontWeight(.semibold)
-                    .disabled(!isFormValid)
+                    .disabled(!viewModel.isFormValid)
                 }
             }
             
-            .onChange(of: selectedPhotoItems) { _, newItems in
-                Task { @MainActor in
-                    var loadedImages: [UIImage] = []
-                    for item in newItems {
-                        if let data = try? await item.loadTransferable(type: Data.self),
-                           let img = UIImage(data: data) {
-                            loadedImages.append(img)
-                        }
-                    }
-                    withAnimation {
-                        selectedImages = loadedImages
-                    }
-                }
+            .onChange(of: viewModel.selectedPhotoItems) { _, newItems in
+                viewModel.loadPhotos(from: newItems)
             }
         }
     }
