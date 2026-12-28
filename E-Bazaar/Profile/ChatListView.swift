@@ -8,82 +8,31 @@
 import SwiftUI
 
 struct ChatListView: View {
-    @State private var searchText = ""
-    @State private var conversations: [ChatConversation] = [
-        ChatConversation(
-            storeName: "Terra Pro",
-            storeAvatar: "bag.fill",
-            lastMessage: "Excepteur sint occaecat cupidatat...",
-            timeString: "10:49 AM",
-            unreadCount: 2,
-            messages: []
-        ),
-        ChatConversation(
-            storeName: "Joybox",
-            storeAvatar: "gift.fill",
-            lastMessage: "Ut enim ad minima veniam, quis no...",
-            timeString: "10:49 AM",
-            isReadByRecipient: true
-        ),
-        ChatConversation(
-            storeName: "Media Market",
-            storeAvatar: "laptopcomputer",
-            lastMessage: "Neque porro quisquam est, qui dolo...",
-            timeString: "10:49 AM",
-            isReadByRecipient: true
-        ),
-        ChatConversation(
-            storeName: "Ali Express",
-            storeAvatar: "a.circle.fill",
-            lastMessage: "Alright, looking forward to it!",
-            timeString: "10:49 AM",
-            isReadByRecipient: true,
-            messages: [
-                ChatMessage(senderName: "Ali Express", text: "", isFromUser: false, timestamp: "Friday 2:20pm", attachmentName: "Latest screenshot.jpg", attachmentSize: "1.2 MB"),
-                ChatMessage(senderName: "Me", text: "Confirmed!", isFromUser: true, timestamp: "Friday 2:20pm"),
-                ChatMessage(senderName: "Me", text: "When can you resolve the issue?", isFromUser: true, timestamp: "Friday 2:20pm"),
-                ChatMessage(senderName: "Ali Express", text: "I'm sorry man, I'll let you know today", isFromUser: false, timestamp: "Friday 2:20pm"),
-                ChatMessage(senderName: "Me", text: "Alright, looking forward to it!", isFromUser: true, timestamp: "Friday 2:20pm")
-            ]
-        ),
-        ChatConversation(
-            storeName: "Allegro",
-            storeAvatar: "cart.fill",
-            lastMessage: "Lorem ipsum dolor sit amet, consec...",
-            timeString: "10:49 AM",
-            isReadByRecipient: true
-        )
-    ]
-    
-    
-    var filteredConversations: [ChatConversation] {
-        if searchText.isEmpty {
-            return conversations
-        } else {
-            return conversations.filter {
-                $0.storeName.localizedCaseInsensitiveContains(searchText)
-            }
-        }
-    }
+    @StateObject private var viewModel = ChatListViewModel()
     
     var body: some View {
-        List(filteredConversations) { conversation in
+        List(viewModel.filteredConversations) { conversation in
             NavigationLink {
-                ChatDetailView(conversation: conversation)
+                ChatDetailView(conversation: conversation) { updatedMessages in
+                    viewModel.syncMessages(for: conversation.id, messages: updatedMessages)
+                }
             } label: {
                 ConversationRow(conversation: conversation)
             }
             .swipeActions(edge: .trailing) {
                 Button(role: .destructive) {
-                    conversations.removeAll { $0.id == conversation.id }
+                    viewModel.deleteConversation(conversation)
                 } label: {
                     Label("Delete", systemImage: "trash")
                 }
                 
                 Button {
-                    // Mute Action
+                    viewModel.toggleMute(conversation)
                 } label: {
-                    Label("Mute", systemImage: "bell.slash")
+                    Label(
+                        conversation.isMuted ? "Unmute" : "Mute",
+                        systemImage: conversation.isMuted ? "bell" : "bell.slash"
+                    )
                 }
                 .tint(.orange)
             }
@@ -91,7 +40,11 @@ struct ChatListView: View {
         .listStyle(.plain)
         .navigationTitle("Chat")
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search chats")
+        .searchable(
+            text: $viewModel.searchText,
+            placement: .navigationBarDrawer(displayMode: .always),
+            prompt: "Search chats"
+        )
     }
 }
 
@@ -153,21 +106,27 @@ struct ConversationRow: View {
 
 
 struct ChatDetailView: View {
-    let conversation: ChatConversation
-    
-    @State private var messages: [ChatMessage] = []
-    @State private var newMessageText: String = ""
+    @StateObject private var viewModel: ChatDetailViewModel
     @FocusState private var isInputFocused: Bool
     
-    @State private var selectedPhotoItem: PhotosPickerItem?
-    @State private var attachedImage: UIImage?
+    init(
+        conversation: ChatConversation,
+        onMessagesUpdated: (([ChatMessage]) -> Void)? = nil
+    ) {
+        _viewModel = StateObject(
+            wrappedValue: ChatDetailViewModel(
+                conversation: conversation,
+                onMessagesUpdated: onMessagesUpdated
+            )
+        )
+    }
     
     var body: some View {
         VStack(spacing: 0) {
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(spacing: 12) {
-                        if let firstMessage = messages.first {
+                        if let firstMessage = viewModel.messages.first {
                             Text(firstMessage.timestamp)
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
@@ -176,12 +135,12 @@ struct ChatDetailView: View {
                             ContentUnavailableView(
                                 "No messages yet",
                                 systemImage: "bubble.left.and.bubble.right",
-                                description: Text("Start a message with \(conversation.storeName).")
+                                description: Text("Start a message with \(viewModel.conversation.storeName).")
                             )
                             .padding(.top, 210)
                         }
                         
-                        ForEach(messages) { message in
+                        ForEach(viewModel.messages) { message in
                             MessageBubble(message: message)
                                 .id(message.id)
                         }
@@ -191,15 +150,14 @@ struct ChatDetailView: View {
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .onAppear {
-                    messages = conversation.messages
-                    if let lastID = messages.last?.id {
+                    if let lastID = viewModel.messages.last?.id {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                             proxy.scrollTo(lastID, anchor: .bottom)
                         }
                     }
                 }
-                .onChange(of: messages.count) { _, _ in
-                    if let lastID = messages.last?.id {
+                .onChange(of: viewModel.messages.count) { _, _ in
+                    if let lastID = viewModel.messages.last?.id {
                         withAnimation {
                             proxy.scrollTo(lastID, anchor: .bottom)
                         }
@@ -210,12 +168,12 @@ struct ChatDetailView: View {
             chatInputBar
         }
         .background(Color(.systemGroupedBackground))
-        .navigationTitle(conversation.storeName)
+        .navigationTitle(viewModel.conversation.storeName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Image(systemName: conversation.storeAvatar)
+                Image(systemName: viewModel.conversation.storeAvatar)
                     .foregroundStyle(Color.accentColor)
             }
         }
@@ -238,7 +196,7 @@ struct ChatDetailView: View {
                     .padding(8)
             }
             
-            TextField("Write a message...", text: $newMessageText, axis: .vertical)
+            TextField("Write a message...", text: $viewModel.newMessageText, axis: .vertical)
                 .focused($isInputFocused)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
@@ -249,29 +207,17 @@ struct ChatDetailView: View {
                         .stroke(Color(.systemGray4), lineWidth: 0.5)
                 )
             
-            Button(action: sendMessage) {
+            Button(action: viewModel.sendMessage) {
                 Image(systemName: "arrow.up.circle.fill")
                     .resizable()
                     .frame(width: 32, height: 32)
-                    .foregroundStyle(newMessageText.trimmingCharacters(in: .whitespaces).isEmpty ? Color(.systemGray4) : Color.accentColor)
+                    .foregroundStyle(viewModel.canSend ? Color.accentColor : Color(.systemGray4))
             }
-            .disabled(newMessageText.trimmingCharacters(in: .whitespaces).isEmpty)
+            .disabled(!viewModel.canSend)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .background(.bar)
-    }
-    
-    
-    private func sendMessage() {
-        let text = newMessageText.trimmingCharacters(in: .whitespaces)
-        guard !text.isEmpty else { return }
-        
-        let newMsg = ChatMessage(senderName: "Me", text: text, isFromUser: true, timestamp: "Just now")
-        withAnimation {
-            messages.append(newMsg)
-            newMessageText = ""
-        }
     }
 }
 
