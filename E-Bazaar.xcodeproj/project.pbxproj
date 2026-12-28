@@ -38,6 +38,8 @@
 		488A983130E15B0A002CA648 /* UserProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 488A983030E15B0A002CA648 /* UserProfile.swift */; };
 		488A983330E15BA1002CA648 /* ProfileViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 488A983230E15BA1002CA648 /* ProfileViewModel.swift */; };
 		488A983530E15FB3002CA648 /* DeliveryAddressesVModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 488A983430E15FB3002CA648 /* DeliveryAddressesVModel.swift */; };
+		488A983730E27088002CA648 /* CreditCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 488A983630E27088002CA648 /* CreditCard.swift */; };
+		488A983930E270C3002CA648 /* LinkedCardsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 488A983830E270C3002CA648 /* LinkedCardsViewModel.swift */; };
 		48A57F8E304CD542002B1137 /* CategoriesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48A57F8D304CD542002B1137 /* CategoriesView.swift */; };
 		48A57F90304F5CF9002B1137 /* CartRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48A57F8F304F5CF9002B1137 /* CartRowView.swift */; };
 		48A57F94304F6245002B1137 /* CartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48A57F93304F6245002B1137 /* CartView.swift */; };
@@ -90,6 +92,8 @@
 		488A983030E15B0A002CA648 /* UserProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfile.swift; sourceTree = "<group>"; };
 		488A983230E15BA1002CA648 /* ProfileViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileViewModel.swift; sourceTree = "<group>"; };
 		488A983430E15FB3002CA648 /* DeliveryAddressesVModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeliveryAddressesVModel.swift; sourceTree = "<group>"; };
+		488A983630E27088002CA648 /* CreditCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreditCard.swift; sourceTree = "<group>"; };
+		488A983830E270C3002CA648 /* LinkedCardsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkedCardsViewModel.swift; sourceTree = "<group>"; };
 		48A57F8D304CD542002B1137 /* CategoriesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoriesView.swift; sourceTree = "<group>"; };
 		48A57F8F304F5CF9002B1137 /* CartRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartRowView.swift; sourceTree = "<group>"; };
 		48A57F93304F6245002B1137 /* CartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartView.swift; sourceTree = "<group>"; };
@@ -186,6 +190,7 @@
 				488A982830E14A96002CA648 /* PaymentCard.swift */,
 				488A982E30E15059002CA648 /* CheckoutStatus.swift */,
 				488A983030E15B0A002CA648 /* UserProfile.swift */,
+				488A983630E27088002CA648 /* CreditCard.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -203,6 +208,7 @@
 				488A982C30E14D98002CA648 /* CheckoutViewModel.swift */,
 				488A983230E15BA1002CA648 /* ProfileViewModel.swift */,
 				488A983430E15FB3002CA648 /* DeliveryAddressesVModel.swift */,
+				488A983830E270C3002CA648 /* LinkedCardsViewModel.swift */,
 			);
 			path = ViewModels;
 			sourceTree = "<group>";
@@ -333,6 +339,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				488A983730E27088002CA648 /* CreditCard.swift in Sources */,
 				488A982D30E14D98002CA648 /* CheckoutViewModel.swift in Sources */,
 				48A57F94304F6245002B1137 /* CartView.swift in Sources */,
 				48A57F98304F70BE002B1137 /* CheckoutView.swift in Sources */,
@@ -353,6 +360,7 @@
 				48A57FE13056D304002B1137 /* WishlistView.swift in Sources */,
 				484E16CE305F459B006F1007 /* OrderListView.swift in Sources */,
 				488A982B30E14B09002CA648 /* AddCardViewModel.swift in Sources */,
+				488A983930E270C3002CA648 /* LinkedCardsViewModel.swift in Sources */,
 				488A981E30DFED31002CA648 /* CartViewModel.swift in Sources */,
 				48A57F9C3050CD0E002B1137 /* StringPickerSheet.swift in Sources */,
 				4869025F3049B11900805CE6 /* HomeTabBar.swift in Sources */,

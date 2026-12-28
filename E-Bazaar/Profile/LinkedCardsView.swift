@@ -7,14 +7,6 @@
 
 import SwiftUI
 
-struct CreditCard: Identifiable, Hashable, Codable {
-    var id = UUID()
-    let brand: String
-    let last4: String
-    let expiry: String
-    var isDefault: Bool
-}
-
 struct LinkedCardsView: View {
     @State private var cards: [CreditCard] = [
         CreditCard(brand: "Visa", last4: "3421", expiry: "08/30", isDefault: true),

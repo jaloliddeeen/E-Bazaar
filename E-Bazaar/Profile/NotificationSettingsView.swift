@@ -12,7 +12,7 @@ struct NotificationSettingsView: View {
     @AppStorage("notif_hot_products") private var hotProducts = true
     @AppStorage("notif_twenty_percent") private var twentyPercentSale = false
     @AppStorage("notif_fifty_percent") private var fiftyPercentDiscounts = false
-    @AppStorage("notif_black_friday") private var blackFridaydiscounts = true
+    @AppStorage("notif_black_friday") private var blackFridayDiscounts = true
 
     
     var body: some View {
@@ -27,7 +27,7 @@ struct NotificationSettingsView: View {
                 Toggle("Hot products", isOn: $hotProducts)
                 Toggle("20% sale products", isOn: $twentyPercentSale)
                 Toggle("50% sale products", isOn: $fiftyPercentDiscounts)
-                Toggle("Black Friday sale", isOn: $blackFridaydiscounts)
+                Toggle("Black Friday sale", isOn: $blackFridayDiscounts)
             }
             .disabled(!emailNotifications)
         }
