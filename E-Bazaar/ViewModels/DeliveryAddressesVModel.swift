@@ -22,12 +22,12 @@ final class DeliveryAddressesViewModel: ObservableObject {
             isDefault: true
         ),
         DeliveryAddress(
-            street: "Wolfurterstraße 18",
-            district: "Lauterach",
-            region: "Vorarlberg",
+            street: "Wolfur 18",
+            district: "Lauter",
+            region: "Vor",
             country: "Austria",
             postcode: "6900",
-            fullName: "Maximillian Fischer",
+            fullName: "Max Fischer",
             phoneNumber: "+43 123-456-7890",
             isDefault: false
         )
